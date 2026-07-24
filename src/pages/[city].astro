@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro'
+import MetroMap from '../components/MetroMap.astro'
+import { buildCity } from '../lib/layouts'
+import { CITIES } from '../lib/cities'
+
+export function getStaticPaths() {
+  return CITIES.map((city) => ({ params: { city: city.slug }, props: { city } }))
+}
+
+const { city } = Astro.props
+const map = buildCity(city.slug)
+const operational = Object.values(map.lines).filter((line) => line.status === 'operational')
+const construction = Object.values(map.lines).filter((line) => line.status === 'construction')
+---
+
+<Base title={`${city.name} — metro morph`}>
+  <main class="mx-auto max-w-360 px-6 py-16 md:px-12">
+    <header class="mb-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+      <h1 class="text-display">
+        {city.name}<br /><span class="text-ink-muted">{city.network}</span>
+      </h1>
+
+      <dl class="flex gap-10 text-meta">
+        <div>
+          <dt class="text-ink-muted">Stations</dt>
+          <dd class="text-title">{map.stations.length}</dd>
+        </div>
+        <div>
+          <dt class="text-ink-muted">Lines</dt>
+          <dd class="text-title">{operational.length}</dd>
+        </div>
+        {
+          construction.length > 0 && (
+            <div>
+              <dt class="text-ink-muted">Building</dt>
+              <dd class="text-title">{construction.length}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    <ul class="mb-10 flex flex-wrap gap-2">
+      {
+        Object.entries(map.lines).map(([name, line]) => (
+          <li
+            class="flex items-center gap-2 rounded-chip border border-rule bg-land px-3 py-1.5 text-label"
+            data-status={line.status}
+          >
+            <span class="block h-3 w-3 rounded-chip" style={`background:${line.color}`} />
+            {name}
+            <span class="text-ink-muted">{line.stations}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="rounded-3xl border border-rule bg-land p-3 md:p-6">
+      <MetroMap city={city.slug} frame={1} />
+    </div>
+  </main>
+</Base>
+
+<style>
+  li[data-status='construction'] {
+    opacity: 0.6;
+  }
+</style>

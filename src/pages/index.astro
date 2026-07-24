@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro'
+import { CITIES, PLANNED } from '../lib/cities'
+---
+
+<Base title="Metro morph — Indian rail networks, geography to schematic">
+  <main class="mx-auto max-w-320 px-6 py-20 md:px-12">
+    <h1 class="text-display">
+      Indian rail<br /><span class="text-ink-muted">geography to schematic</span>
+    </h1>
+
+    <p class="mt-8 max-w-160 text-meta text-ink-muted">
+      Real coordinates, real line colours, real station data. Every schematic layout is generated,
+      not drawn.
+    </p>
+
+    <ul class="mt-16 grid gap-3 sm:grid-cols-2">
+      {
+        CITIES.map((city) => (
+          <li>
+            <a
+              href={`/${city.slug}`}
+              class="block rounded-3xl border border-rule bg-land p-8 transition-colors hover:border-ink"
+            >
+              <span class="text-title block">{city.name}</span>
+              <span class="text-meta text-ink-muted">{city.network}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        PLANNED.map((city) => (
+          <li>
+            <span class="block rounded-3xl border border-dashed border-rule p-8 opacity-50">
+              <span class="text-title block">{city.name}</span>
+              <span class="text-meta text-ink-muted">Under construction</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</Base>

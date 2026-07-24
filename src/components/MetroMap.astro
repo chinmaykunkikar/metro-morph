@@ -1,0 +1,92 @@
+---
+import { buildCity } from '../lib/layouts'
+import { placeLabels } from '../lib/labels'
+
+type Props = {
+  city: string
+  frame?: number
+  labels?: boolean
+}
+
+const { city, frame = 0, labels = true } = Astro.props
+const map = buildCity(city)
+
+const path = (flat: number[]) => {
+  const parts: string[] = []
+  for (let i = 0; i < flat.length; i += 2) {
+    parts.push(`${i === 0 ? 'M' : 'L'}${flat[i]} ${flat[i + 1]}`)
+  }
+  return parts.join(' ')
+}
+
+const { placed, dropped, considered } = placeLabels(map.stations, frame, map.viewBox)
+if (dropped > 0) {
+  console.info(`[metro-map] ${city}: placed ${placed.length}/${considered} labels, ${dropped} had no free slot`)
+}
+---
+
+<svg
+  class="metro-map"
+  viewBox={map.viewBox}
+  data-city={map.city}
+  data-frame={frame}
+  role="img"
+  aria-label={`${map.city} rail network, ${map.layouts[frame]} layout`}
+>
+  <g class="metro-ribbons">
+    {
+      map.ribbons.map((ribbon) => (
+        <path
+          class="metro-line"
+          d={path(ribbon.frames[frame])}
+          stroke={ribbon.color}
+          stroke-width="9"
+          data-status={ribbon.status}
+        />
+      ))
+    }
+  </g>
+
+  <g class="metro-stations">
+    {
+      map.stations.map((station) =>
+        station.interchange ? (
+          <circle class="metro-marker" cx={station.frames[frame][0]} cy={station.frames[frame][1]} r="7.5" stroke-width="3" />
+        ) : (
+          <circle class="metro-dot" cx={station.frames[frame][0]} cy={station.frames[frame][1]} r="3.6" fill="var(--color-ink)" />
+        )
+      )
+    }
+  </g>
+
+  {
+    labels && (
+      <g class="metro-labels">
+        {placed.map((label) => (
+          <text
+            x={label.x}
+            y={label.y}
+            text-anchor={label.anchor}
+            font-size="10.5"
+            font-weight="600"
+            letter-spacing="0.01em"
+            fill="var(--color-ink)"
+            paint-order="stroke"
+            stroke="var(--color-land)"
+            stroke-width="3.5"
+          >
+            {label.text}
+          </text>
+        ))}
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .metro-map {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

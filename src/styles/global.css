@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f1efe9;
+  --color-land: #fbfaf6;
+  --color-water: #a9d9ec;
+  --color-ink: #14140f;
+  --color-ink-muted: #8f8d84;
+  --color-rule: #dcd8cd;
+  --color-marker: #ffffff;
+
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --text-display: clamp(2.75rem, 9vw, 7rem);
+  --text-display--line-height: 0.88;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 700;
+
+  --text-title: clamp(1.5rem, 3.5vw, 2.75rem);
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 700;
+
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.1;
+  --text-label--letter-spacing: 0.02em;
+  --text-label--font-weight: 600;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.35;
+  --text-meta--letter-spacing: 0.01em;
+
+  --radius-chip: 999px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+.metro-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.metro-line[data-status="construction"] {
+  stroke-dasharray: 13 9;
+  opacity: 0.5;
+}
+
+.metro-marker {
+  fill: var(--color-marker);
+  stroke: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
