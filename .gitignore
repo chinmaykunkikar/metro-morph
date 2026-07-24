@@ -1,0 +1,5 @@
+vendor/
+data/out/*.log
+data/out/*.svg
+data/out/morph-*.json
+__pycache__/
