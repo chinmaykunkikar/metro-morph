@@ -5,24 +5,30 @@ import { placeLabels } from '../lib/labels'
 type Props = {
   city: string
   frame?: number
-  labels?: boolean
+  interactive?: boolean
 }
 
-const { city, frame = 0, labels = true } = Astro.props
+const { city, frame = 0, interactive = false } = Astro.props
 const map = buildCity(city)
 
 const path = (flat: number[]) => {
-  const parts: string[] = []
-  for (let i = 0; i < flat.length; i += 2) {
-    parts.push(`${i === 0 ? 'M' : 'L'}${flat[i]} ${flat[i + 1]}`)
-  }
-  return parts.join(' ')
+  let d = `M${flat[0]} ${flat[1]}`
+  for (let i = 2; i < flat.length; i += 2) d += `L${flat[i]} ${flat[i + 1]}`
+  return d
 }
 
-const { placed, dropped, considered } = placeLabels(map.stations, frame, map.viewBox)
-if (dropped > 0) {
-  console.info(`[metro-map] ${city}: placed ${placed.length}/${considered} labels, ${dropped} had no free slot`)
+const labelFrames = map.layouts.map((_, index) => placeLabels(map.stations, index, map.viewBox))
+const worst = labelFrames.reduce((max, set) => Math.max(max, set.dropped), 0)
+if (worst > 0) {
+  console.info(`[metro-map] ${city}: up to ${worst} label(s) per layout had no free slot`)
 }
+
+const payload = interactive
+  ? JSON.stringify({
+      ribbons: map.ribbons.map((ribbon) => ribbon.frames.map((f) => f.map(Math.round))),
+      stations: map.stations.map((station) => station.frames.map((f) => f.map(Math.round))),
+    })
+  : null
 ---
 
 <svg
@@ -30,8 +36,9 @@ if (dropped > 0) {
   viewBox={map.viewBox}
   data-city={map.city}
   data-frame={frame}
+  data-interactive={interactive ? 'true' : undefined}
   role="img"
-  aria-label={`${map.city} rail network, ${map.layouts[frame]} layout`}
+  aria-label={`${map.city} rail network`}
 >
   <g class="metro-ribbons">
     {
@@ -49,38 +56,31 @@ if (dropped > 0) {
 
   <g class="metro-stations">
     {
-      map.stations.map((station) =>
-        station.interchange ? (
-          <circle class="metro-marker" cx={station.frames[frame][0]} cy={station.frames[frame][1]} r="7.5" stroke-width="3" />
-        ) : (
-          <circle class="metro-dot" cx={station.frames[frame][0]} cy={station.frames[frame][1]} r="3.6" fill="var(--color-ink)" />
-        )
-      )
+      map.stations.map((station) => (
+        <circle
+          class="metro-station"
+          data-kind={station.interchange ? 'ring' : 'dot'}
+          cx={station.frames[frame][0]}
+          cy={station.frames[frame][1]}
+          r={station.interchange ? 7.5 : 3.6}
+        />
+      ))
     }
   </g>
 
   {
-    labels && (
-      <g class="metro-labels">
-        {placed.map((label) => (
-          <text
-            x={label.x}
-            y={label.y}
-            text-anchor={label.anchor}
-            font-size="10.5"
-            font-weight="600"
-            letter-spacing="0.01em"
-            fill="var(--color-ink)"
-            paint-order="stroke"
-            stroke="var(--color-land)"
-            stroke-width="3.5"
-          >
+    labelFrames.map((set, index) => (
+      <g class="metro-labels" style={`opacity:${index === frame ? 1 : 0}`}>
+        {set.placed.map((label) => (
+          <text x={label.x} y={label.y} text-anchor={label.anchor}>
             {label.text}
           </text>
         ))}
       </g>
-    )
+    ))
   }
+
+  {payload && <script type="application/json" set:html={payload} />}
 </svg>
 
 <style>
@@ -88,5 +88,29 @@ if (dropped > 0) {
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  .metro-station[data-kind='ring'] {
+    fill: var(--color-marker);
+    stroke: var(--color-ink);
+    stroke-width: 3;
+  }
+
+  .metro-station[data-kind='dot'] {
+    fill: var(--color-ink);
+  }
+
+  .metro-labels {
+    transition: opacity 140ms linear;
+  }
+
+  .metro-labels text {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    fill: var(--color-ink);
+    paint-order: stroke;
+    stroke: var(--color-land);
+    stroke-width: 3.5px;
   }
 </style>

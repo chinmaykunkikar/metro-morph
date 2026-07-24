@@ -1,0 +1,179 @@
+---
+import MetroMap from './MetroMap.astro'
+import { GRIDS } from '../lib/layouts'
+
+type Props = {
+  city: string
+}
+
+const { city } = Astro.props
+const beats = ['Geographic', ...GRIDS.map((g) => g[0].toUpperCase() + g.slice(1))]
+---
+
+<section class="morph-stage" data-morph-stage style={`--beats:${beats.length}`}>
+  <div class="morph-pin">
+    <div class="mx-auto w-full max-w-260 px-4">
+      <div class="rounded-3xl border border-rule bg-land p-3 md:p-5">
+        <MetroMap city={city} frame={0} interactive />
+      </div>
+
+      <div class="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Map layout">
+        {
+          beats.map((beat, index) => (
+            <button
+              type="button"
+              class="morph-dot"
+              data-beat={index}
+              role="tab"
+              aria-label={beat}
+              aria-selected={index === 0 ? 'true' : 'false'}
+            >
+              <span class="morph-dot-mark" />
+              <span class="morph-dot-text text-label">{beat}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .morph-stage {
+    height: calc(var(--beats) * 92vh);
+  }
+
+  .morph-pin {
+    position: sticky;
+    top: 0;
+    display: flex;
+    min-height: 100svh;
+    align-items: center;
+    padding-block: 1.5rem;
+  }
+
+  /* The map is a replaced element with an intrinsic ratio, so capping height
+     shrinks the width to match and keeps every terminus inside the pin. */
+  .morph-pin :global(.metro-map) {
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 9rem);
+    margin-inline: auto;
+  }
+
+  .morph-dot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-land);
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    color: var(--color-ink-muted);
+    transition:
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .morph-dot[aria-selected='true'] {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .morph-dot-mark {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  @media (max-width: 640px) {
+    .morph-stage {
+      height: calc(var(--beats) * 70vh);
+    }
+
+    .morph-dot-text {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .morph-stage {
+      height: auto;
+    }
+
+    .morph-pin {
+      position: static;
+      min-height: 0;
+    }
+  }
+</style>
+
+<script>
+  import { mountMorph } from '../scripts/morph'
+
+  const stages = document.querySelectorAll<HTMLElement>('[data-morph-stage]')
+
+  stages.forEach((stage) => {
+    const svg = stage.querySelector<SVGSVGElement>('svg.metro-map')
+    if (!svg) return
+
+    const morph = mountMorph(svg)
+    if (!morph) return
+
+    const dots = Array.from(stage.querySelectorAll<HTMLButtonElement>('.morph-dot'))
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let target: number | null = null
+    let ticking = false
+
+    const markDots = (frame: number) => {
+      dots.forEach((dot, index) => dot.setAttribute('aria-selected', index === frame ? 'true' : 'false'))
+    }
+
+    const draw = () => {
+      ticking = false
+      if (target !== null) {
+        morph.render(target)
+        markDots(Math.round(target))
+        return
+      }
+      const rect = stage.getBoundingClientRect()
+      const travel = stage.offsetHeight - window.innerHeight
+      const progress = travel <= 0 ? 0 : Math.max(0, Math.min(1, -rect.top / travel))
+      const position = progress * (morph.frameCount - 1)
+      morph.render(position)
+      markDots(Math.round(position))
+    }
+
+    const request = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(draw)
+    }
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        if (reduced.matches) {
+          target = index
+          request()
+          return
+        }
+        target = null
+        const travel = stage.offsetHeight - window.innerHeight
+        const ratio = index / (morph.frameCount - 1)
+        window.scrollTo({ top: stage.offsetTop + travel * ratio, behavior: 'smooth' })
+      })
+    })
+
+    if (reduced.matches) {
+      target = 0
+      request()
+    } else {
+      window.addEventListener('scroll', request, { passive: true })
+      window.addEventListener('resize', request)
+    }
+    request()
+  })
+</script>

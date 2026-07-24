@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
-import MetroMap from '../components/MetroMap.astro'
+import MorphStage from '../components/MorphStage.astro'
 import { buildCity } from '../lib/layouts'
 import { CITIES } from '../lib/cities'
 
@@ -56,10 +56,9 @@ const construction = Object.values(map.lines).filter((line) => line.status === '
       }
     </ul>
 
-    <div class="rounded-3xl border border-rule bg-land p-3 md:p-6">
-      <MetroMap city={city.slug} frame={1} />
-    </div>
   </main>
+
+  <MorphStage city={city.slug} />
 </Base>
 
 <style>
