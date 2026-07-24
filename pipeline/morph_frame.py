@@ -7,17 +7,20 @@ SAMPLES = 24
 
 
 def index(path):
+    """Index every node, not just stations: octi emits its own bend nodes with no
+    station_id, and their edges must survive long enough to be spliced out."""
     data = json.loads(Path(path).read_text())
-    nodes, id_to_sid = {}, {}
+    nodes, id_to_sid, stations = {}, {}, set()
     for feature in data["features"]:
         if feature["geometry"]["type"] != "Point":
             continue
         props = feature["properties"]
         sid = props.get("station_id")
-        if sid is None:
-            continue
-        nodes[sid] = tuple(feature["geometry"]["coordinates"])
-        id_to_sid[props["id"]] = sid
+        key = sid if sid is not None else f"_bend_{props['id']}"
+        if sid is not None:
+            stations.add(key)
+        nodes[key] = tuple(feature["geometry"]["coordinates"])
+        id_to_sid[props["id"]] = key
 
     edges = {}
     for feature in data["features"]:
@@ -33,7 +36,46 @@ def index(path):
             a, b = b, a
             coords = coords[::-1]
         edges[(a, b)] = {"coords": coords, "lines": props.get("lines", [])}
-    return nodes, edges
+    return nodes, edges, stations
+
+
+def contract(nodes, edges, keep):
+    """octi inserts its own bend nodes that exist in no other layout. Splice each
+    degree-2 one out, concatenating the geometry of its two edges, so every edge
+    still runs station to station."""
+    adjacency = {}
+    for a, b in edges:
+        adjacency.setdefault(a, []).append((a, b))
+        adjacency.setdefault(b, []).append((a, b))
+
+    removed = 0
+    for sid in [s for s in nodes if s not in keep]:
+        incident = [k for k in adjacency.get(sid, []) if k in edges]
+        if len(incident) != 2:
+            continue
+        (a1, b1), (a2, b2) = incident
+        far1 = b1 if a1 == sid else a1
+        far2 = b2 if a2 == sid else a2
+        if far1 == far2:
+            continue
+        first = edges[(a1, b1)]["coords"]
+        second = edges[(a2, b2)]["coords"]
+        if a1 == sid:
+            first = first[::-1]
+        if b2 == sid:
+            second = second[::-1]
+        merged = first + second[1:]
+        del edges[(a1, b1)]
+        del edges[(a2, b2)]
+        key = (far1, far2) if far1 < far2 else (far2, far1)
+        if key[0] != far1:
+            merged = merged[::-1]
+        edges[key] = {"coords": merged, "lines": edges.get(key, {}).get("lines") or []}
+        adjacency.setdefault(far1, []).append(key)
+        adjacency.setdefault(far2, []).append(key)
+        nodes.pop(sid, None)
+        removed += 1
+    return removed
 
 
 def resample(coords, count):
@@ -76,8 +118,17 @@ def normalize(nodes, edges):
 
 
 def morph(src_path, dst_path, t, out_path):
-    a_nodes, a_edges = normalize(*index(src_path))
-    b_nodes, b_edges = normalize(*index(dst_path))
+    a_raw_nodes, a_raw_edges, a_stations = index(src_path)
+    b_raw_nodes, b_raw_edges, b_stations = index(dst_path)
+
+    shared_ids = a_stations & b_stations
+    spliced = contract(b_raw_nodes, b_raw_edges, shared_ids)
+    spliced += contract(a_raw_nodes, a_raw_edges, shared_ids)
+    if spliced:
+        print(f"  spliced {spliced} layout-local bend node(s)")
+
+    a_nodes, a_edges = normalize(a_raw_nodes, a_raw_edges)
+    b_nodes, b_edges = normalize(b_raw_nodes, b_raw_edges)
 
     shared_nodes = a_nodes.keys() & b_nodes.keys()
     shared_edges = a_edges.keys() & b_edges.keys()

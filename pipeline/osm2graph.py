@@ -8,19 +8,53 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "out"
 
-LINE_COLORS = {
-    "Purple Line": "AA55A1",
-    "Green Line": "56B148",
-    "Yellow Line": "F8D731",
+CITY_LINES = {
+    "bengaluru": {
+        "Purple Line": "AA55A1",
+        "Green Line": "56B148",
+        "Yellow Line": "F8D731",
+    },
+    "mumbai": {
+        "Western Line": "EBCF1F",
+        "Central Line": "FF0000",
+        "Harbour Line": "303888",
+        "Trans-Harbour Line": "4B0082",
+        "Vasai Road-Diva Line": "B82880",
+        "Nerul-Uran line": "F0D808",
+        "Green Line": "00A650",
+        "Line 1": "00A0E3",
+        "Line 2": "F5C518",
+        "Line 2B": "F5C518",
+        "Line 3": "00B7C2",
+        "Line 7": "E31E24",
+        "Line 9": "E31E24",
+        "Navi Mumbai Line 1": "77248B",
+        "Monorail": "6C4A9E",
+    },
+}
+
+CORRIDOR_OVERRIDES = {
+    "mumbai": {
+        ("Line 1", "#77248B"): "Navi Mumbai Line 1",
+    },
+}
+
+MONORAIL = {
+    "mumbai": {"corridor": "Monorail", "station_tag": ("station", "monorail"), "way_tag": ("railway", "monorail")},
 }
 
 MERGE_RADIUS_M = 1500
+TIGHT_RADIUS_M = 150
 SUSPECT_RADIUS_M = 300
 NAME_NOISE = re.compile(r"\b(metro|station|railway)\b", re.IGNORECASE)
 
 
-def line_key(name):
-    return name.split("(")[0].strip()
+def corridor_key(city, tags):
+    name = tags.get("name", "")
+    base = name.split("(")[0].split(":")[0].strip()
+    base = base.replace("–", "-").replace("—", "-")
+    override = CORRIDOR_OVERRIDES.get(city, {}).get((base, tags.get("colour", "")))
+    return override or base
 
 
 def norm_name(name):
@@ -48,26 +82,28 @@ def cumulative(points, to_xy):
     return cum
 
 
+def _gap(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
 def stitch(ways):
-    if not ways:
-        raise ValueError("relation has no way members with geometry")
     chains = [[(g["lon"], g["lat"]) for g in w["geometry"]] for w in ways if w.get("geometry")]
     if not chains:
-        raise ValueError("no way member carried geometry (re-fetch with 'out geom')")
+        raise ValueError("no way carried geometry (re-fetch with 'out geom')")
 
     merged = chains.pop(0)
     while chains:
         tail, head = merged[-1], merged[0]
         best, action, gap = None, None, float("inf")
         for i, chain in enumerate(chains):
-            for dist, idx, act in (
-                (_gap(tail, chain[0]), i, "append"),
-                (_gap(tail, chain[-1]), i, "append_rev"),
-                (_gap(head, chain[-1]), i, "prepend"),
-                (_gap(head, chain[0]), i, "prepend_rev"),
+            for dist, act in (
+                (_gap(tail, chain[0]), "append"),
+                (_gap(tail, chain[-1]), "append_rev"),
+                (_gap(head, chain[-1]), "prepend"),
+                (_gap(head, chain[0]), "prepend_rev"),
             ):
                 if dist < gap:
-                    best, action, gap = idx, act, dist
+                    best, action, gap = i, act, dist
         chain = chains.pop(best)
         if action == "append":
             merged += chain[1:] if gap == 0 else chain
@@ -80,10 +116,6 @@ def stitch(ways):
             rev = chain[::-1]
             merged = (rev[:-1] if gap == 0 else rev) + merged
     return merged
-
-
-def _gap(a, b):
-    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
 def project(points, cum, to_xy, target):
@@ -99,9 +131,7 @@ def project(points, cum, to_xy, target):
         d = math.hypot(tx - px, ty - py)
         if d < best[0]:
             along = cum[i] + t * math.hypot(dx, dy)
-            lon = a[0] + t * (b[0] - a[0])
-            lat = a[1] + t * (b[1] - a[1])
-            best = (d, along, (lon, lat))
+            best = (d, along, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
     return best
 
 
@@ -121,93 +151,193 @@ def slice_poly(points, cum, start, end, p_start, p_end):
     return deduped if len(deduped) > 1 else [p_start, p_end]
 
 
-def pick_variants(relations):
-    best = {}
-    for rel in relations:
-        name = rel["tags"].get("name", "")
-        key = line_key(name)
-        if key not in LINE_COLORS:
+def polyline_length(points, to_xy):
+    total = 0.0
+    for a, b in zip(points, points[1:]):
+        ax, ay = to_xy(*a)
+        bx, by = to_xy(*b)
+        total += math.hypot(bx - ax, by - ay)
+    return total
+
+
+def prune_shortcuts(edges):
+    """Drop any edge whose endpoints are already connected by another path on the
+    same corridor. Fast suburban variants skip stations, producing chords that
+    would otherwise be drawn straight through the stations they bypass."""
+    kept = dict(edges)
+    dropped = []
+    for key in sorted(edges, key=lambda k: -edges[k]["length"]):
+        if key not in kept:
             continue
-        stops = [m for m in rel.get("members", []) if m["type"] == "node" and m.get("role", "").startswith("stop")]
-        current = best.get(key)
-        if current is None or len(stops) > len(current[1]):
-            best[key] = (rel, stops)
-        elif len(stops) == len(current[1]) and rel["id"] < current[0]["id"]:
-            best[key] = (rel, stops)
-    return best
+        a, b = key
+        adj = {}
+        for x, y in kept:
+            if (x, y) == key:
+                continue
+            adj.setdefault(x, []).append(y)
+            adj.setdefault(y, []).append(x)
+        seen, stack, found = {a}, [a], False
+        while stack and not found:
+            cur = stack.pop()
+            if cur == b:
+                found = True
+                break
+            for nxt in adj.get(cur, []):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        if found:
+            del kept[key]
+            dropped.append(key)
+    return kept, dropped
+
+
+class Registry:
+    def __init__(self, to_xy):
+        self.to_xy = to_xy
+        self.stations = []
+        self.by_norm = {}
+
+    def add(self, name, pos, corridor):
+        key = norm_name(name)
+        existing = self.by_norm.get(key)
+        if existing is not None and self.metres(self.stations[existing]["pos"], pos) <= MERGE_RADIUS_M:
+            self.stations[existing]["lines"].add(corridor)
+            return existing
+
+        near = self.nearest(pos)
+        if near is not None:
+            self.stations[near]["lines"].add(corridor)
+            self.by_norm.setdefault(key, near)
+            return near
+
+        idx = len(self.stations)
+        self.stations.append({"name": name, "pos": pos, "lines": {corridor}})
+        self.by_norm[key] = idx
+        return idx
+
+    def nearest(self, pos):
+        best, best_d = None, TIGHT_RADIUS_M
+        for i, station in enumerate(self.stations):
+            d = self.metres(station["pos"], pos)
+            if d <= best_d:
+                best, best_d = i, d
+        return best
+
+    def metres(self, a, b):
+        ax, ay = self.to_xy(*a)
+        bx, by = self.to_xy(*b)
+        return math.hypot(bx - ax, by - ay)
+
+
+def collect_variants(city, elements):
+    relations = [e for e in elements if e["type"] == "relation"]
+    node_tags = {e["id"]: e.get("tags", {}) for e in elements if e["type"] == "node"}
+    known = CITY_LINES[city]
+
+    variants = {}
+    status = {}
+    skipped = set()
+    for rel in relations:
+        key = corridor_key(city, rel["tags"])
+        if key not in known:
+            skipped.add(key)
+            continue
+        under_construction = "construction" in rel["tags"]
+        status[key] = status.get(key, True) and under_construction
+        stops = []
+        for m in rel.get("members", []):
+            if m["type"] != "node" or not m.get("role", "").startswith("stop"):
+                continue
+            name = node_tags.get(m["ref"], {}).get("name")
+            if name:
+                stops.append({"name": name, "pos": (m["lon"], m["lat"])})
+        ways = [m for m in rel.get("members", []) if m["type"] == "way" and m.get("geometry")]
+        if len(stops) >= 2 and ways:
+            variants.setdefault(key, []).append({"stops": stops, "ways": ways})
+
+    mono = MONORAIL.get(city)
+    if mono:
+        st_k, st_v = mono["station_tag"]
+        wy_k, wy_v = mono["way_tag"]
+        stops = [
+            {"name": e["tags"]["name"], "pos": (e["lon"], e["lat"])}
+            for e in elements
+            if e["type"] == "node" and e.get("tags", {}).get(st_k) == st_v and e.get("tags", {}).get("name")
+        ]
+        ways = [e for e in elements if e["type"] == "way" and e.get("tags", {}).get(wy_k) == wy_v and e.get("geometry")]
+        if len(stops) >= 2 and ways:
+            variants.setdefault(mono["corridor"], []).append({"stops": stops, "ways": ways})
+            status[mono["corridor"]] = False
+            print(f"   synthesised {mono['corridor']} from {len(stops)} stations / {len(ways)} ways")
+
+    if skipped:
+        print(f"   skipped {len(skipped)} unlisted routes: {', '.join(sorted(skipped)[:6])}")
+    return variants, {k: ("construction" if v else "operational") for k, v in status.items()}
 
 
 def build(city):
     src = RAW / f"{city}.json"
     if not src.exists():
         raise SystemExit(f"missing {src}; run fetch_osm.py {city} first")
+    if city not in CITY_LINES:
+        raise SystemExit(f"no line colour table for {city}")
+
     elements = json.loads(src.read_text())["elements"]
-    relations = [e for e in elements if e["type"] == "relation"]
-    node_tags = {e["id"]: e.get("tags", {}) for e in elements if e["type"] == "node"}
-    variants = pick_variants(relations)
+    variants, status = collect_variants(city, elements)
     if not variants:
-        raise SystemExit(f"no relations matched LINE_COLORS for {city}")
+        raise SystemExit(f"no usable routes for {city}")
 
-    all_lats = [m["lat"] for rel, stops in variants.values() for m in stops]
-    to_xy = make_projector(sum(all_lats) / len(all_lats))
+    lats = [s["pos"][1] for group in variants.values() for v in group for s in v["stops"]]
+    to_xy = make_projector(sum(lats) / len(lats))
+    registry = Registry(to_xy)
 
-    stations = []
-    by_norm = {}
-    sequences = {}
+    corridor_edges = {}
+    for corridor, group in sorted(variants.items()):
+        edges = {}
+        for variant in group:
+            points = stitch(variant["ways"])
+            cum = cumulative(points, to_xy)
+            placed = []
+            for stop in variant["stops"]:
+                _, along, snapped = project(points, cum, to_xy, stop["pos"])
+                placed.append({"name": stop["name"], "along": along, "pos": snapped})
+            placed.sort(key=lambda s: s["along"])
+            seq = [registry.add(p["name"], p["pos"], corridor) for p in placed]
+            for i, (a, b) in enumerate(zip(seq, seq[1:])):
+                if a == b:
+                    continue
+                geom = slice_poly(points, cum, placed[i]["along"], placed[i + 1]["along"],
+                                  placed[i]["pos"], placed[i + 1]["pos"])
+                pair = (min(a, b), max(a, b))
+                if pair[0] != a:
+                    geom = geom[::-1]
+                length = polyline_length(geom, to_xy)
+                if pair not in edges or length < edges[pair]["length"]:
+                    edges[pair] = {"geom": geom, "length": length}
+        kept, dropped = prune_shortcuts(edges)
+        if dropped:
+            print(f"   {corridor}: pruned {len(dropped)} shortcut edge(s) from fast/express variants")
+        corridor_edges[corridor] = kept
 
-    for key, (rel, stops) in sorted(variants.items()):
-        points = stitch([m for m in rel.get("members", []) if m["type"] == "way"])
-        cum = cumulative(points, to_xy)
-        placed = []
-        for stop in stops:
-            name = node_tags.get(stop["ref"], {}).get("name") or f"node {stop['ref']}"
-            offset, along, snapped = project(points, cum, to_xy, (stop["lon"], stop["lat"]))
-            placed.append({"name": name, "along": along, "pos": snapped, "offset": offset, "ref": stop["ref"]})
-        placed.sort(key=lambda s: s["along"])
-
-        seq = []
-        for entry in placed:
-            nkey = norm_name(entry["name"])
-            existing = by_norm.get(nkey)
-            if existing is not None and _metres(to_xy, stations[existing]["pos"], entry["pos"]) <= MERGE_RADIUS_M:
-                station = stations[existing]
-                station["lines"].add(key)
-                seq.append(existing)
-                continue
-            idx = len(stations)
-            stations.append({"name": entry["name"], "pos": entry["pos"], "lines": {key}, "ref": entry["ref"]})
-            by_norm[nkey] = idx
-            seq.append(idx)
-        sequences[key] = {"seq": seq, "points": points, "cum": cum, "placed": placed}
-
-    edges = {}
-    for key, data in sorted(sequences.items()):
-        color = LINE_COLORS[key]
-        placed = data["placed"]
-        for i, (a, b) in enumerate(zip(data["seq"], data["seq"][1:])):
-            if a == b:
-                continue
-            pair = (min(a, b), max(a, b))
-            geom = slice_poly(
-                data["points"], data["cum"],
-                placed[i]["along"], placed[i + 1]["along"],
-                placed[i]["pos"], placed[i + 1]["pos"],
-            )
-            if pair not in edges:
-                edges[pair] = {"geom": geom if pair[0] == a else geom[::-1], "lines": {}}
-            edges[pair]["lines"][key] = color
+    merged = {}
+    for corridor, edges in corridor_edges.items():
+        color = CITY_LINES[city][corridor]
+        for pair, data in edges.items():
+            slot = merged.setdefault(pair, {"geom": data["geom"], "lines": {}})
+            slot["lines"][corridor] = color
 
     degree = {}
-    for a, b in edges:
+    for a, b in merged:
         degree[a] = degree.get(a, 0) + 1
         degree[b] = degree.get(b, 0) + 1
 
     features = []
-    for idx, station in enumerate(stations):
+    for idx, station in enumerate(registry.stations):
         deg = degree.get(idx, 0)
         features.append({
             "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [station["pos"][0], station["pos"][1]]},
+            "geometry": {"type": "Point", "coordinates": list(station["pos"])},
             "properties": {
                 "id": f"n{idx}",
                 "deg": str(deg),
@@ -217,10 +347,10 @@ def build(city):
                 "station_label": station["name"],
             },
         })
-    for eid, (pair, data) in enumerate(sorted(edges.items())):
+    for eid, (pair, data) in enumerate(sorted(merged.items())):
         features.append({
             "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [[x, y] for x, y in data["geom"]]},
+            "geometry": {"type": "LineString", "coordinates": [list(c) for c in data["geom"]]},
             "properties": {
                 "id": f"e{eid}",
                 "from": f"n{pair[0]}",
@@ -236,29 +366,41 @@ def build(city):
     dest = OUT / f"{city}-graph.json"
     dest.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
 
-    interchanges = [s for s in stations if len(s["lines"]) > 1]
-    worst = max((p["offset"] for d in sequences.values() for p in d["placed"]), default=0)
-    print(f"{city}: {len(stations)} stations, {len(edges)} edges, {len(interchanges)} interchanges -> {dest}")
-    for station in interchanges:
-        print(f"   interchange: {station['name']}  {sorted(station['lines'])}")
-    print(f"   worst stop->alignment snap distance: {worst:.0f} m")
-    _warn_suspects(stations, to_xy)
+    manifest = {
+        corridor: {
+            "color": f"#{CITY_LINES[city][corridor]}",
+            "status": status.get(corridor, "operational"),
+            "stations": sum(1 for s in registry.stations if corridor in s["lines"]),
+        }
+        for corridor in sorted(corridor_edges)
+    }
+    (OUT / f"{city}-lines.json").write_text(json.dumps(manifest, indent=2))
+
+    orphans = [i for i in range(len(registry.stations)) if degree.get(i, 0) == 0]
+    interchanges = [s for s in registry.stations if len(s["lines"]) > 1]
+    shared = sum(1 for d in merged.values() if len(d["lines"]) > 1)
+    print(f"{city}: {len(registry.stations)} stations, {len(merged)} edges, "
+          f"{len(interchanges)} interchanges, {shared} shared-corridor edges -> {dest}")
+    if orphans:
+        print(f"   WARN {len(orphans)} station(s) with no edges")
+    for station in sorted(interchanges, key=lambda s: -len(s["lines"]))[:12]:
+        print(f"   interchange: {station['name'][:44]}  {sorted(station['lines'])}")
+    _warn_suspects(registry)
     return dest
 
 
-def _metres(to_xy, a, b):
-    ax, ay = to_xy(*a)
-    bx, by = to_xy(*b)
-    return math.hypot(bx - ax, by - ay)
-
-
-def _warn_suspects(stations, to_xy):
-    for i, a in enumerate(stations):
-        for b in stations[i + 1:]:
+def _warn_suspects(registry):
+    hits = 0
+    for i, a in enumerate(registry.stations):
+        for b in registry.stations[i + 1:]:
             if a["lines"] & b["lines"]:
                 continue
-            if _metres(to_xy, a["pos"], b["pos"]) <= SUSPECT_RADIUS_M:
-                print(f"   WARN possible unmerged interchange: {a['name']!r} / {b['name']!r}")
+            if registry.metres(a["pos"], b["pos"]) <= SUSPECT_RADIUS_M:
+                if hits < 8:
+                    print(f"   WARN possible unmerged interchange: {a['name'][:32]!r} / {b['name'][:32]!r}")
+                hits += 1
+    if hits > 8:
+        print(f"   ... and {hits - 8} more proximity warnings")
 
 
 if __name__ == "__main__":

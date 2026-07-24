@@ -5,13 +5,43 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.5264492612, 12.8667298535]
+        "coordinates": [77.6390558919, 12.8794085836]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab39315a0",
+        "station_id": "s74",
+        "station_label": "Hosa Road"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4636091871, 12.9048056742]
       },
       "properties": {
         "deg": "1",
         "deg_in": "1",
         "deg_out": "1",
-        "id": "0xaaaae649ce10",
+        "id": "0xaaaab40a29b0",
+        "station_id": "s32",
+        "station_label": "Challaghatta"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5264495814, 12.8667306071]
+      },
+      "properties": {
+        "deg": "1",
+        "deg_in": "1",
+        "deg_out": "1",
+        "id": "0xaaaab40a8f90",
         "station_id": "s31",
         "station_label": "Silk Institute"
       }
@@ -20,60 +50,41 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.6001139578, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae64ad1b0",
-        "station_id": "s48",
-        "station_label": "Cubbon Park"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6091961104, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae64ad3f0",
-        "station_id": "s49",
-        "station_label": "Mahatma Gandhi Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5623627239, 12.9177440315]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6c54020",
-        "station_id": "s24",
-        "station_label": "Banashankari"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6739507567, 12.8284934435]
+        "coordinates": [77.6739500594, 12.8284944610]
       },
       "properties": {
         "deg": "1",
         "deg_in": "1",
         "deg_out": "1",
-        "id": "0xaaaae6c671c0",
+        "id": "0xaaaab40b5b50",
         "station_id": "s68",
         "station_label": "Delta Electronics Bommasandra"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5728675000, 12.9168494358]
+      },
+      "properties": {
+        "deg": "3",
+        "deg_in": "3",
+        "deg_out": "3",
+        "excluded_conn": [
+          {
+            "line": "lGreen_Line",
+            "node_from": "0xaaaab4373c40",
+            "node_to": "0xaaaab436d660"
+          }, 
+          {
+            "line": "lGreen_Line",
+            "node_from": "0xaaaab436d660",
+            "node_to": "0xaaaab4373c40"
+          }],
+        "id": "0xaaaab40bc690",
+        "station_id": "s23",
+        "station_label": "Rashtreeya Vidyalaya Road"
       }
     }, 
     {
@@ -86,7 +97,7 @@
         "deg": "4",
         "deg_in": "4",
         "deg_out": "4",
-        "id": "0xaaaae6c73d80",
+        "id": "0xaaaab40c2710",
         "station_id": "s16",
         "station_label": "Nadaprabhu Kempegowda Station, Majestic (Green Line)"
       }
@@ -95,28 +106,13 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.6332406138, 12.8878926585]
+        "coordinates": [77.5728675000, 12.9590696267]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6c818d0",
-        "station_id": "s75",
-        "station_label": "Singasandra"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9590695102]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f10cb0",
+        "id": "0xaaaab417aad0",
         "station_id": "s18",
         "station_label": "Krishna Rajendra Market"
       }
@@ -125,493 +121,13 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.5385704199, 12.8952565198]
+        "coordinates": [77.5728675000, 12.9675128066]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f11740",
-        "station_id": "s28",
-        "station_label": "Doddakallasandra"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5521760650, 12.9203990051]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f15e90",
-        "station_id": "s25",
-        "station_label": "Jaya Prakash Nagar"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5230572803, 13.0244892419]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f17cc0",
-        "station_id": "s7",
-        "station_label": "Peenya"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5396059788, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f1c410",
-        "station_id": "s43",
-        "station_label": "Sri Balagangadharanatha Swamiji Stn., Hosahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5045828609, 13.0424877309]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f23e50",
-        "station_id": "s4",
-        "station_label": "Dasarahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5326252328, 12.9721451273]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f24880",
-        "station_id": "s42",
-        "station_label": "Vijayanagara"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5538479794, 12.9944888544]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f252b0",
-        "station_id": "s12",
-        "station_label": "Rajajinagar"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9421821751]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f25ce0",
-        "station_id": "s20",
-        "station_label": "Lalbagh"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6274248791, 12.8963771122]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f28a70",
-        "station_id": "s76",
-        "station_label": "Kudlu Gate"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5004830256, 12.9288205285]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f28fd0",
-        "station_id": "s36",
-        "station_label": "Jnanabharathi"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6028870802, 12.9245996416]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f294a0",
-        "station_id": "s80",
-        "station_label": "BTM Layout"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6099776750, 12.9218287464]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f29ed0",
-        "station_id": "s79",
-        "station_label": "Central Silk Board"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5600061192, 12.9884883416]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f2b890",
-        "station_id": "s13",
-        "station_label": "Mahakavi Kuvempu Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5097016737, 12.9348240039]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f2c2c0",
-        "station_id": "s37",
-        "station_label": "Rajarajeshwari Nagar"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5506931525, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f2d720",
-        "station_id": "s44",
-        "station_label": "Magadi Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5466511924, 12.9142724914]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f2e150",
-        "station_id": "s26",
-        "station_label": "Yelachenahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.7539364400, 12.9933334310]
-      },
-      "properties": {
-        "deg": "1",
-        "deg_in": "1",
-        "deg_out": "1",
-        "id": "0xaaaae6f2e620",
-        "station_id": "s67",
-        "station_label": "Whitefield (Kadugodi)"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5415316997, 13.0064894449]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f2eb80",
-        "station_id": "s10",
-        "station_label": "Sandal Soap Factory"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6681350220, 12.8369799058]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f30a10",
-        "station_id": "s69",
-        "station_label": "Biocon Hebbagodi"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5292154201, 13.0184894548]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f31e70",
-        "station_id": "s8",
-        "station_label": "Goraguntepalya"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5617803263, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f332d0",
-        "station_id": "s45",
-        "station_label": "Krantivira Sangolli Rayanna Railway Station"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4912643776, 12.9228169086]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f33d00",
-        "station_id": "s35",
-        "station_label": "Pattanagere"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6157934097, 12.9133451563]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f341d0",
-        "station_id": "s78",
-        "station_label": "Bommanahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5373576178, 12.9528335632]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f38e80",
-        "station_id": "s40",
-        "station_label": "Deepanjali Nagar"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5426108062, 12.9047646864]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f398b0",
-        "station_id": "s27",
-        "station_label": "Konanakunte Cross"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4820457295, 12.9168131444]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f3a2e0",
-        "station_id": "s34",
-        "station_label": "Kengeri Bus Terminal"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5345300337, 12.8857479919]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f3e060",
-        "station_id": "s29",
-        "station_label": "Vajarahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5353735599, 13.0124895224]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f42750",
-        "station_id": "s9",
-        "station_label": "Yeshwantpur"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5351896368, 12.9616685561]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f43180",
-        "station_id": "s41",
-        "station_label": "Attiguppe"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5933902095, 12.9203379333]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f43650",
-        "station_id": "s81",
-        "station_label": "Jayadeva Hospital"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5189203217, 12.9408273349]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f43bb0",
-        "station_id": "s38",
-        "station_label": "Pantharapalya - Nayandahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5476898395, 13.0004892221]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f445e0",
-        "station_id": "s11",
-        "station_label": "Mahalakshmi"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9675127483]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f46470",
+        "id": "0xaaaab42bf090",
         "station_id": "s17",
         "station_label": "Chickpete"
       }
@@ -620,384 +136,13 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.5661788687, 12.9833385922]
+        "coordinates": [77.6636883995, 12.9759557000]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f46ea0",
-        "station_id": "s14",
-        "station_label": "Srirampura"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5832838044, 12.9177279757]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f47370",
-        "station_id": "s82",
-        "station_label": "Ragigudda"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4861084415, 13.0604849104]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f48d30",
-        "station_id": "s1",
-        "station_label": "Chikkabidarakallu"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4984247211, 13.0484869364]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f4a190",
-        "station_id": "s3",
-        "station_label": "Nagasandra"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5819496526, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f4ca50",
-        "station_id": "s46",
-        "station_label": "Sir M. Visvesvaraya Stn., Central College"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4799503017, 13.0664836789]
-      },
-      "properties": {
-        "deg": "1",
-        "deg_in": "1",
-        "deg_out": "1",
-        "id": "0xaaaae6f4d4f0",
-        "station_id": "s0",
-        "station_label": "Madavara"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6390563485, 12.8794079174]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f4e8e0",
-        "station_id": "s74",
-        "station_label": "Hosa Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5107410007, 13.0364883800]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f4fd40",
-        "station_id": "s5",
-        "station_label": "Jalahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6448720832, 12.8709228890]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f511d0",
-        "station_id": "s73",
-        "station_label": "Beratena Agrahara"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5281389698, 12.9468305213]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f51bd0",
-        "station_id": "s39",
-        "station_label": "Mysore Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6623192873, 12.8454660817]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f53a60",
-        "station_id": "s70",
-        "station_label": "Huskur Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4922665813, 13.0544859962]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f56d50",
-        "station_id": "s2",
-        "station_label": "Manjunathanagara"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9337380785]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5aa70",
-        "station_id": "s21",
-        "station_label": "South End Circle"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6216091444, 12.9048612782]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5af40",
-        "station_id": "s77",
-        "station_label": "Hongasandra"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9506259857]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5b4a0",
-        "station_id": "s19",
-        "station_label": "National College"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9844420922]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5bed0",
-        "station_id": "s15",
-        "station_label": "Mantri Square Sampige Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9168490280]
-      },
-      "properties": {
-        "deg": "3",
-        "deg_in": "3",
-        "deg_out": "3",
-        "excluded_conn": [
-          {
-            "line": "lGreen_Line",
-            "node_from": "0xaaaae6f5e790",
-            "node_to": "0xaaaae6c54020"
-          }, 
-          {
-            "line": "lGreen_Line",
-            "node_from": "0xaaaae6c54020",
-            "node_to": "0xaaaae6f5e790"
-          }],
-        "id": "0xaaaae6f5c3a0",
-        "station_id": "s23",
-        "station_label": "Rashtreeya Vidyalaya Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6565035526, 12.8539519709]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5c930",
-        "station_id": "s71",
-        "station_label": "Infosys Foundation Konappana Agrahara"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4636084334, 12.9048051833]
-      },
-      "properties": {
-        "deg": "1",
-        "deg_in": "1",
-        "deg_out": "1",
-        "id": "0xaaaae6f5dd60",
-        "station_id": "s32",
-        "station_label": "Challaghatta"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5728675000, 12.9252936961]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5e790",
-        "station_id": "s22",
-        "station_label": "Jayanagar"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.5168991405, 13.0304888836]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f5fbf0",
-        "station_id": "s6",
-        "station_label": "Peenya Industry"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.4728270815, 12.9108092360]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f91700",
-        "station_id": "s33",
-        "station_label": "Kengeri"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6455247208, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f934d0",
-        "station_id": "s53",
-        "station_label": "Swami Vivekananda Road"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6546068734, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f936b0",
-        "station_id": "s54",
-        "station_label": "Baiyappanahalli"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6636890259, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f93980",
+        "id": "0xaaaab4360070",
         "station_id": "s55",
         "station_label": "Benniganahalli"
       }
@@ -1006,58 +151,28 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.5304896474, 12.8762391031]
+        "coordinates": [77.5189206939, 12.9408275772]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f93cf0",
-        "station_id": "s30",
-        "station_label": "Thalaghattapura"
+        "id": "0xaaaab4363360",
+        "station_id": "s38",
+        "station_label": "Pantharapalya - Nayandahalli"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.5910318052, 12.9759557000]
+        "coordinates": [77.7181809391, 12.9759557000]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f955a0",
-        "station_id": "s47",
-        "station_label": "Dr. B. R. Ambedkar Station, Vidhana Soudha"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.7090997889, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f95980",
-        "station_id": "s60",
-        "station_label": "Seetharampalya"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.7181819415, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f95bc0",
+        "id": "0xaaaab43651f0",
         "station_id": "s61",
         "station_label": "Kundalahalli"
       }
@@ -1066,148 +181,88 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.7272640941, 12.9759557000]
+        "coordinates": [77.6028869224, 12.9245999129]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f95e00",
-        "station_id": "s62",
-        "station_label": "Nallurahalli"
+        "id": "0xaaaab4365c20",
+        "station_id": "s80",
+        "station_label": "BTM Layout"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.7363462467, 12.9759557000]
+        "coordinates": [77.6091958598, 12.9759557000]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f96150",
-        "station_id": "s63",
-        "station_label": "Sri Sathya Sai Hospital"
+        "id": "0xaaaab4366650",
+        "station_id": "s49",
+        "station_label": "Mahatma Gandhi Road"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.7454283993, 12.9759557000]
+        "coordinates": [77.6099774190, 12.9218291198]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f96300",
-        "station_id": "s64",
-        "station_label": "Pattandur Agrahara"
+        "id": "0xaaaab436a370",
+        "station_id": "s79",
+        "station_label": "Central Silk Board"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.7545105519, 12.9759557000]
+        "coordinates": [77.5281392783, 12.9468307223]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f96540",
-        "station_id": "s65",
-        "station_label": "Kadugodi Tree Park"
+        "id": "0xaaaab436b7d0",
+        "station_id": "s39",
+        "station_label": "Mysore Road"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.7545998943, 12.9845081919]
+        "coordinates": [77.5623627962, 12.9177444323]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f96780",
-        "station_id": "s66",
-        "station_label": "Hopefarm Channasandra"
+        "id": "0xaaaab436d660",
+        "station_id": "s24",
+        "station_label": "Banashankari"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.6727711785, 12.9759557000]
+        "coordinates": [77.6182779497, 12.9759557000]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f98eb0",
-        "station_id": "s56",
-        "station_label": "Krishnarajapura"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6818533311, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f990f0",
-        "station_id": "s57",
-        "station_label": "Singayyanapalya"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6909354837, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f99330",
-        "station_id": "s58",
-        "station_label": "Garudacharpalya"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.7000176363, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f99570",
-        "station_id": "s59",
-        "station_label": "Hoodi"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [77.6182782630, 12.9759557000]
-      },
-      "properties": {
-        "deg": "2",
-        "deg_in": "2",
-        "deg_out": "2",
-        "id": "0xaaaae6f99f20",
+        "id": "0xaaaab436e090",
         "station_id": "s50",
         "station_label": "Trinity"
       }
@@ -1216,28 +271,538 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.6273604156, 12.9759557000]
+        "coordinates": [77.5728675000, 12.9337383697]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f9a120",
-        "station_id": "s51",
-        "station_label": "Halasuru"
+        "id": "0xaaaab4370950",
+        "station_id": "s21",
+        "station_label": "South End Circle"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.6364425682, 12.9759557000]
+        "coordinates": [77.6818525793, 12.9759557000]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f9a360",
+        "id": "0xaaaab4371380",
+        "station_id": "s57",
+        "station_label": "Singayyanapalya"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5426110149, 12.9047651775]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4371db0",
+        "station_id": "s27",
+        "station_label": "Konanakunte Cross"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5728675000, 12.9421824081]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43727e0",
+        "station_id": "s20",
+        "station_label": "Lalbagh"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5728675000, 12.9252940456]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4373c40",
+        "station_id": "s22",
+        "station_label": "Jayanagar"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5304899398, 12.8762397911]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43750a0",
+        "station_id": "s30",
+        "station_label": "Thalaghattapura"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5385706565, 12.8952570765]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4376500",
+        "station_id": "s28",
+        "station_label": "Doddakallasandra"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5097021094, 12.9348242877]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4378390",
+        "station_id": "s37",
+        "station_label": "Rajarajeshwari Nagar"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5506933055, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab437b680",
+        "station_id": "s44",
+        "station_label": "Magadi Road"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7272630291, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab437c0b0",
+        "station_id": "s62",
+        "station_label": "Nallurahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7539351910, 12.9933333111]
+      },
+      "properties": {
+        "deg": "1",
+        "deg_in": "1",
+        "deg_out": "1",
+        "id": "0xaaaab437cfe0",
+        "station_id": "s67",
+        "station_label": "Whitefield (Kadugodi)"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6157931136, 12.9133455882]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab437d510",
+        "station_id": "s78",
+        "station_label": "Bommanahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5326255107, 12.9721451536]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab437e970",
+        "station_id": "s42",
+        "station_label": "Vijayanagara"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5617804027, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab437f3a0",
+        "station_id": "s45",
+        "station_label": "Krantivira Sangolli Rayanna Railway Station"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6546063095, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4382690",
+        "station_id": "s54",
+        "station_label": "Baiyappanahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6455242196, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43830c0",
+        "station_id": "s53",
+        "station_label": "Swami Vivekananda Road"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5728675000, 12.9506261604]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4384520",
+        "station_id": "s19",
+        "station_label": "National College"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5351898960, 12.9616686543]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4384f50",
+        "station_id": "s41",
+        "station_label": "Attiguppe"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5910316799, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43863b0",
+        "station_id": "s47",
+        "station_label": "Dr. B. R. Ambedkar Station, Vidhana Soudha"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5466513733, 12.9142729170]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4388c70",
+        "station_id": "s26",
+        "station_label": "Yelachenahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6001137698, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab438ab00",
+        "station_id": "s48",
+        "station_label": "Cubbon Park"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5933900681, 12.9203383164]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab438b530",
+        "station_id": "s81",
+        "station_label": "Jayadeva Hospital"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6332401973, 12.8878932661]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab438bf60",
+        "station_id": "s75",
+        "station_label": "Singasandra"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4820463560, 12.9168135525]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab438c990",
+        "station_id": "s34",
+        "station_label": "Kengeri Bus Terminal"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7545986407, 12.9845081329]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab438ddf0",
+        "station_id": "s66",
+        "station_label": "Hopefarm Channasandra"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4799509426, 13.0664830545]
+      },
+      "properties": {
+        "deg": "1",
+        "deg_in": "1",
+        "deg_out": "1",
+        "id": "0xaaaab438ecf0",
+        "station_id": "s0",
+        "station_label": "Madavara"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7545092989, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43910e0",
+        "station_id": "s65",
+        "station_label": "Kadugodi Tree Park"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4728277716, 12.9108096854]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4391b10",
+        "station_id": "s33",
+        "station_label": "Kengeri"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5396062082, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4392540",
+        "station_id": "s43",
+        "station_label": "Sri Balagangadharanatha Swamiji Stn., Hosahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6727704894, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4392f70",
+        "station_id": "s56",
+        "station_label": "Krishnarajapura"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5521762076, 12.9203993880]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43939a0",
+        "station_id": "s25",
+        "station_label": "Jaya Prakash Nagar"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5819495899, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4398b20",
+        "station_id": "s46",
+        "station_label": "Sir M. Visvesvaraya Stn., Central College"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7090988492, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab4399f80",
+        "station_id": "s60",
+        "station_label": "Seetharampalya"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6216088082, 12.9048617686]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab439b3e0",
+        "station_id": "s77",
+        "station_label": "Hongasandra"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6909346693, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab439be10",
+        "station_id": "s58",
+        "station_label": "Garudacharpalya"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6364421296, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab439e6d0",
         "station_id": "s52",
         "station_label": "Indiranagar"
       }
@@ -1246,13 +811,178 @@
       "type": "Feature",
       "geometry": {
         "type": "Point",
-        "coordinates": [77.6506878179, 12.8624375735]
+        "coordinates": [77.5345302981, 12.8857486143]
       },
       "properties": {
         "deg": "2",
         "deg_in": "2",
         "deg_out": "2",
-        "id": "0xaaaae6f9f9d0",
+        "id": "0xaaaab439fb30",
+        "station_id": "s29",
+        "station_label": "Vajarahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4912649405, 12.9228172752]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43a19c0",
+        "station_id": "s35",
+        "station_label": "Pattanagere"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5832837327, 12.9177283766]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43a23f0",
+        "station_id": "s82",
+        "station_label": "Ragigudda"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7454272090, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43a2e20",
+        "station_id": "s64",
+        "station_label": "Pattandur Agrahara"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6274245027, 12.8963776612]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43a4cb0",
+        "station_id": "s76",
+        "station_label": "Kudlu Gate"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7000167592, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43a7570",
+        "station_id": "s59",
+        "station_label": "Hoodi"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5004835249, 12.9288208537]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43a89d0",
+        "station_id": "s36",
+        "station_label": "Jnanabharathi"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.7363451190, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43abcc0",
+        "station_id": "s63",
+        "station_label": "Sri Sathya Sai Hospital"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5373578628, 12.9528337227]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43ac6f0",
+        "station_id": "s40",
+        "station_label": "Deepanjali Nagar"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6273600397, 12.9759557000]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43ad120",
+        "station_id": "s51",
+        "station_label": "Halasuru"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6448715865, 12.8709236137]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43ddc90",
+        "station_id": "s73",
+        "station_label": "Beratena Agrahara"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6506872811, 12.8624383567]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43dffd0",
         "station_id": "s72",
         "station_label": "Electronic City"
       }
@@ -1260,1559 +990,1829 @@
     {
       "type": "Feature",
       "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6001139578, 12.9759557000], [77.6091961104, 12.9759557000]]
+        "type": "Point",
+        "coordinates": [77.6565029757, 12.8539528127]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae64ad1b0",
-        "id": "0xaaaae64ad560",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae64ad3f0"
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e01b0",
+        "station_id": "s71",
+        "station_label": "Infosys Foundation Konappana Agrahara"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6623186703, 12.8454669820]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e03f0",
+        "station_id": "s70",
+        "station_label": "Huskur Road"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5045833319, 13.0424872721]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e0e10",
+        "station_id": "s4",
+        "station_label": "Dasarahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5107414292, 13.0364879625]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e1050",
+        "station_id": "s5",
+        "station_label": "Jalahalli"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5168995266, 13.0304885075]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e1290",
+        "station_id": "s6",
+        "station_label": "Peenya Industry"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5230576239, 13.0244889071]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e14d0",
+        "station_id": "s7",
+        "station_label": "Peenya"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5292157212, 13.0184891614]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e1710",
+        "station_id": "s8",
+        "station_label": "Goraguntepalya"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5353738186, 13.0124892704]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e1950",
+        "station_id": "s9",
+        "station_label": "Yeshwantpur"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5415319159, 13.0064892342]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e1c20",
+        "station_id": "s10",
+        "station_label": "Sandal Soap Factory"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5476900132, 13.0004890529]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e1e60",
+        "station_id": "s11",
+        "station_label": "Mahalakshmi"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5538481105, 12.9944887265]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e20a0",
+        "station_id": "s12",
+        "station_label": "Rajajinagar"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5600062079, 12.9884882551]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e22e0",
+        "station_id": "s13",
+        "station_label": "Mahakavi Kuvempu Road"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5661799595, 12.9833373619]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e2520",
+        "station_id": "s14",
+        "station_label": "Srirampura"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.5728675000, 12.9844420336]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e2720",
+        "station_id": "s15",
+        "station_label": "Mantri Square Sampige Road"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.6681343648, 12.8369808647]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e95b0",
+        "station_id": "s69",
+        "station_label": "Biocon Hebbagodi"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4861090399, 13.0604843274]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e9880",
+        "station_id": "s1",
+        "station_label": "Chikkabidarakallu"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4922671373, 13.0544854546]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e9ac0",
+        "station_id": "s2",
+        "station_label": "Manjunathanagara"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [77.4984252346, 13.0484864361]
+      },
+      "properties": {
+        "deg": "2",
+        "deg_in": "2",
+        "deg_out": "2",
+        "id": "0xaaaab43e9d00",
+        "station_id": "s3",
+        "station_label": "Nagasandra"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6091961104, 12.9759557000], [77.6182782630, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae64ad3f0",
-        "id": "0xaaaae6f9a090",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f99f20"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5623627239, 12.9177440315], [77.5610355935, 12.9179848781], [77.5595417101, 12.9182936155], [77.5581434030, 12.9186175949], [77.5567533652, 12.9189737795], [77.5552863839, 12.9193872888], [77.5539158613, 12.9198092444], [77.5524713607, 12.9202921200], [77.5521760650, 12.9203990051]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6c54020",
-        "id": "0xaaaae6f1d960",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f15e90"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9759557000], [77.5728675000, 12.9675127483]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6c73d80",
-        "id": "0xaaaae6f16860",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f46470"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9759557000], [77.5617803263, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6c73d80",
-        "id": "0xaaaae6f54f50",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f332d0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9759557000], [77.5819496526, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6c73d80",
-        "id": "0xaaaae6f4f3e0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f4ca50"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6332406138, 12.8878926585], [77.6390563485, 12.8794079174]]
+        "coordinates": [[77.6390558919, 12.8794085836], [77.6448715865, 12.8709236137]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6c818d0",
-        "id": "0xaaaae6f478d0",
+        "from": "0xaaaab39315a0",
+        "id": "0xaaaab43dde00",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f4e8e0"
+        "to": "0xaaaab43ddc90"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9590695102], [77.5728675000, 12.9506259857]]
+        "coordinates": [[77.5728675000, 12.9168494358], [77.5714303301, 12.9168660355], [77.5699042399, 12.9169200386], [77.5684696186, 12.9170050617], [77.5669480582, 12.9171316782], [77.5655194124, 12.9172849215], [77.5640060164, 12.9174838487], [77.5624982387, 12.9177198522], [77.5623627962, 12.9177444323]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f10cb0",
-        "id": "0xaaaae6f3ea30",
+        "from": "0xaaaab40bc690",
+        "id": "0xaaaab43aa860",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f5b4a0"
+        "to": "0xaaaab436d660"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5385704199, 12.8952565198], [77.5345300337, 12.8857479919]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f11740",
-        "id": "0xaaaae6f96be0",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f3e060"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5521760650, 12.9203990051], [77.5510397914, 12.9208102897], [77.5496583806, 12.9213487481], [77.5466511924, 12.9142724914]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f15e90",
-        "id": "0xaaaae6f3ae00",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f2e150"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5230572803, 13.0244892419], [77.5292154201, 13.0184894548]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f17cc0",
-        "id": "0xaaaae6f2a460",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f31e70"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5396059788, 12.9759557000], [77.5324352655, 12.9759557000], [77.5324473399, 12.9749928801], [77.5324835557, 12.9740306316], [77.5325438914, 12.9730695291], [77.5326252328, 12.9721451273]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f1c410",
-        "id": "0xaaaae6f328a0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f24880"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5045828609, 13.0424877309], [77.5107410007, 13.0364883800]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f23e50",
-        "id": "0xaaaae6f58ca0",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f4fd40"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5326252328, 12.9721451273], [77.5326283108, 12.9721101467], [77.5327367637, 12.9711530574], [77.5328691852, 12.9701988330], [77.5330254962, 12.9692480433], [77.5332121596, 12.9682690669], [77.5334167606, 12.9673270137], [77.5336449241, 12.9663901107], [77.5338965138, 12.9654589174], [77.5341713795, 12.9645339901], [77.5344693569, 12.9636158814], [77.5347902681, 12.9627051396], [77.5351339215, 12.9618023088], [77.5351896368, 12.9616685561]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f24880",
-        "id": "0xaaaae6f32930",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f43180"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5538479794, 12.9944888544], [77.5600061192, 12.9884883416]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f252b0",
-        "id": "0xaaaae6f99910",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f2b890"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9421821751], [77.5728675000, 12.9337380785]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f25ce0",
-        "id": "0xaaaae6f27b70",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f5aa70"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6274248791, 12.8963771122], [77.6332406138, 12.8878926585]]
+        "coordinates": [[77.5728675000, 12.9168494358], [77.5743046699, 12.9168660355], [77.5758307601, 12.9169200386], [77.5772653814, 12.9170050617], [77.5787869418, 12.9171316782], [77.5802155876, 12.9172849215], [77.5817289836, 12.9174838487], [77.5832367613, 12.9177198522], [77.5832837327, 12.9177283766]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f28a70",
-        "id": "0xaaaae6f23510",
+        "from": "0xaaaab40bc690",
+        "id": "0xaaaab4385a10",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6c818d0"
+        "to": "0xaaaab43a23f0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5004830256, 12.9288205285], [77.4912643776, 12.9228169086]]
+        "coordinates": [[77.5728675000, 12.9759557000], [77.5728675000, 12.9675128066]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab40c2710",
+        "id": "0xaaaab3ebbd00",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab42bf090"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5728675000, 12.9759557000], [77.5819495899, 12.9759557000]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f28fd0",
-        "id": "0xaaaae6f14aa0",
+        "from": "0xaaaab40c2710",
+        "id": "0xaaaab42d4b90",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f33d00"
+        "to": "0xaaaab4398b20"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6028870802, 12.9245996416], [77.6037829359, 12.9251057019], [77.6047054135, 12.9256492820], [77.6056178330, 12.9262087550], [77.6065619189, 12.9268112800], [77.6099776750, 12.9218287464]]
+        "coordinates": [[77.5728675000, 12.9759557000], [77.5617804027, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab40c2710",
+        "id": "0xaaaab42b3930",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab437f3a0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5728675000, 12.9590696267], [77.5728675000, 12.9506261604]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab417aad0",
+        "id": "0xaaaab4391fe0",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab4384520"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5728675000, 12.9675128066], [77.5728675000, 12.9590696267]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab42bf090",
+        "id": "0xaaaab4376f30",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab417aad0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6636883995, 12.9759557000], [77.6727704894, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4360070",
+        "id": "0xaaaab4388240",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4392f70"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5189206939, 12.9408275772], [77.5097021094, 12.9348242877]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4363360",
+        "id": "0xaaaab43a7fa0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4378390"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.7181809391, 12.9759557000], [77.7272630291, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43651f0",
+        "id": "0xaaaab43a3350",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab437c0b0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6028869224, 12.9245999129], [77.6037054558, 12.9250615067], [77.6047052508, 12.9256496633], [77.6056176696, 12.9262091373], [77.6065616865, 12.9268116190], [77.6099774190, 12.9218291198]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f294a0",
-        "id": "0xaaaae6f55e20",
+        "from": "0xaaaab4365c20",
+        "id": "0xaaaab437fdd0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f29ed0"
+        "to": "0xaaaab436a370"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6099776750, 12.9218287464], [77.6157934097, 12.9133451563]]
+        "coordinates": [[77.6091958598, 12.9759557000], [77.6182779497, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4366650",
+        "id": "0xaaaab409c3d0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab436e090"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6099774190, 12.9218291198], [77.6157931136, 12.9133455882]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f29ed0",
-        "id": "0xaaaae6f1cf30",
+        "from": "0xaaaab436a370",
+        "id": "0xaaaab437fea0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f341d0"
+        "to": "0xaaaab437d510"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5600061192, 12.9884883416], [77.5657200232, 12.9829205640], [77.5661111244, 12.9832818689], [77.5661788687, 12.9833385922]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f2b890",
-        "id": "0xaaaae64dbf60",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f46ea0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5097016737, 12.9348240039], [77.5004830256, 12.9288205285]]
+        "coordinates": [[77.5281392783, 12.9468307223], [77.5189206939, 12.9408275772]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f2c2c0",
-        "id": "0xaaaae6f149d0",
+        "from": "0xaaaab436b7d0",
+        "id": "0xaaaab4389730",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f28fd0"
+        "to": "0xaaaab4363360"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5506931525, 12.9759557000], [77.5396059788, 12.9759557000]]
+        "coordinates": [[77.5623627962, 12.9177444323], [77.5610356751, 12.9179852781], [77.5596294426, 12.9182748404], [77.5581434847, 12.9186179953], [77.5567534471, 12.9189741805], [77.5552864660, 12.9193876906], [77.5538306316, 12.9198370691], [77.5524714436, 12.9202925241], [77.5521762076, 12.9203993880]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab436d660",
+        "id": "0xaaaab43aa930",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab43939a0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6182779497, 12.9759557000], [77.6273600397, 12.9759557000]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f2d720",
-        "id": "0xaaaae6f37080",
+        "from": "0xaaaab436e090",
+        "id": "0xaaaab42cd0b0",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f1c410"
+        "to": "0xaaaab43ad120"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5466511924, 12.9142724914], [77.5426108062, 12.9047646864]]
+        "coordinates": [[77.5728675000, 12.9337383697], [77.5728675000, 12.9252940456]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f2e150",
-        "id": "0xaaaae6f13660",
+        "from": "0xaaaab4370950",
+        "id": "0xaaaab43614d0",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f398b0"
+        "to": "0xaaaab4373c40"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5415316997, 13.0064894449], [77.5476898395, 13.0004892221]]
+        "coordinates": [[77.6818525793, 12.9759557000], [77.6909346693, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4371380",
+        "id": "0xaaaab4372cb0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab439be10"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5426110149, 12.9047651775], [77.5385706565, 12.8952570765]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f2eb80",
-        "id": "0xaaaae6f2ccf0",
+        "from": "0xaaaab4371db0",
+        "id": "0xaaaab437a220",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f445e0"
+        "to": "0xaaaab4376500"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6681350220, 12.8369799058], [77.6739507567, 12.8284934435]]
+        "coordinates": [[77.5728675000, 12.9421824081], [77.5728675000, 12.9337383697]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab43727e0",
+        "id": "0xaaaab4381c60",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab4370950"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5728675000, 12.9252940456], [77.5728675000, 12.9168494358]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab4373c40",
+        "id": "0xaaaab4387900",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab40bc690"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5304899398, 12.8762397911], [77.5264495814, 12.8667306071]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab43750a0",
+        "id": "0xaaaab439dd70",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab40a8f90"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5385706565, 12.8952570765], [77.5345302981, 12.8857486143]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab4376500",
+        "id": "0xaaaab437a2f0",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab439fb30"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5097021094, 12.9348242877], [77.5004835249, 12.9288208537]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4378390",
+        "id": "0xaaaab439c840",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab43a89d0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5506933055, 12.9759557000], [77.5396062082, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab437b680",
+        "id": "0xaaaab436eac0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4392540"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.7272630291, 12.9759557000], [77.7363451190, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab437c0b0",
+        "id": "0xaaaab43685a0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab43abcc0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6157931136, 12.9133455882], [77.6216088082, 12.9048617686]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f30a10",
-        "id": "0xaaaae6f45b10",
+        "from": "0xaaaab437d510",
+        "id": "0xaaaab435e1e0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6c671c0"
+        "to": "0xaaaab439b3e0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5292154201, 13.0184894548], [77.5353735599, 13.0124895224]]
+        "coordinates": [[77.5326255107, 12.9721451536], [77.5326285911, 12.9721101468], [77.5327370447, 12.9711530576], [77.5328694671, 12.9701988333], [77.5330257792, 12.9692480438], [77.5332124331, 12.9682691200], [77.5334170342, 12.9673270668], [77.5336451980, 12.9663901638], [77.5338967881, 12.9654589706], [77.5341716543, 12.9645340435], [77.5344696325, 12.9636159350], [77.5347905445, 12.9627051935], [77.5351341989, 12.9618023630], [77.5351898960, 12.9616686543]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab437e970",
+        "id": "0xaaaab439aa40",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4384f50"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5617804027, 12.9759557000], [77.5506933055, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab437f3a0",
+        "id": "0xaaaab435d840",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab437b680"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6546063095, 12.9759557000], [77.6636883995, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4382690",
+        "id": "0xaaaab43958f0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4360070"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6455242196, 12.9759557000], [77.6546063095, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43830c0",
+        "id": "0xaaaab4361f00",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4382690"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5728675000, 12.9506261604], [77.5728675000, 12.9421824081]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f31e70",
-        "id": "0xaaaae6f91490",
+        "from": "0xaaaab4384520",
+        "id": "0xaaaab4175950",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f42750"
+        "to": "0xaaaab43727e0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5617803263, 12.9759557000], [77.5506931525, 12.9759557000]]
+        "coordinates": [[77.5351898960, 12.9616686543], [77.5356874303, 12.9604742497], [77.5363138521, 12.9591170777], [77.5369924155, 12.9577839185], [77.5376778287, 12.9565528200], [77.5384547798, 12.9552716708], [77.5392495576, 12.9540655473], [77.5373578628, 12.9528337227]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f332d0",
-        "id": "0xaaaae6f36ff0",
+        "from": "0xaaaab4384f50",
+        "id": "0xaaaab43896a0",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f2d720"
+        "to": "0xaaaab43ac6f0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.4912643776, 12.9228169086], [77.4820457295, 12.9168131444]]
+        "coordinates": [[77.5910316799, 12.9759557000], [77.6001137698, 12.9759557000]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f33d00",
-        "id": "0xaaaae6f4f310",
+        "from": "0xaaaab43863b0",
+        "id": "0xaaaab438f330",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f3a2e0"
+        "to": "0xaaaab438ab00"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6157934097, 12.9133451563], [77.6216091444, 12.9048612782]]
+        "coordinates": [[77.5466513733, 12.9142729170], [77.5426110149, 12.9047651775]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab4388c70",
+        "id": "0xaaaab435ce50",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab4371db0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6001137698, 12.9759557000], [77.6091958598, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab438ab00",
+        "id": "0xaaaab437e010",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4366650"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5933900681, 12.9203383164], [77.5946951251, 12.9208106953], [77.5967387625, 12.9216210048], [77.5977259037, 12.9220431183], [77.5987864347, 12.9225196250], [77.5997568659, 12.9229770673], [77.6007985706, 12.9234915135], [77.6018299195, 12.9240254124], [77.6027724114, 12.9245353369], [77.6028869224, 12.9245999129]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f341d0",
-        "id": "0xaaaae6f220b0",
+        "from": "0xaaaab438b530",
+        "id": "0xaaaab4396d20",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f5af40"
+        "to": "0xaaaab4365c20"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5373576178, 12.9528335632], [77.5281389698, 12.9468305213]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f38e80",
-        "id": "0xaaaae6f285a0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f51bd0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5426108062, 12.9047646864], [77.5385704199, 12.8952565198]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f398b0",
-        "id": "0xaaaae6c8a770",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f11740"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.4820457295, 12.9168131444], [77.4728270815, 12.9108092360]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f3a2e0",
-        "id": "0xaaaae6f91810",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f91700"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5345300337, 12.8857479919], [77.5304896474, 12.8762391031]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f3e060",
-        "id": "0xaaaae6f60af0",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f93cf0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5353735599, 13.0124895224], [77.5415316997, 13.0064894449]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f42750",
-        "id": "0xaaaae6f13aa0",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f2eb80"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5351896368, 12.9616685561], [77.5356871727, 12.9604741457], [77.5363135941, 12.9591169735], [77.5369508151, 12.9578615362], [77.5376775692, 12.9565527151], [77.5384545190, 12.9552715651], [77.5392493257, 12.9540653963], [77.5373576178, 12.9528335632]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f43180",
-        "id": "0xaaaae6f45010",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f38e80"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5933902095, 12.9203379333], [77.5946952086, 12.9208102897], [77.5967389226, 12.9216206281], [77.5977260638, 12.9220427414], [77.5987865950, 12.9225192478], [77.5998375165, 12.9230155675], [77.6007987314, 12.9234911354], [77.6018300806, 12.9240250337], [77.6027725729, 12.9245349574], [77.6028870802, 12.9245996416]]
+        "coordinates": [[77.6332401973, 12.8878932661], [77.6390558919, 12.8794085836]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f43650",
-        "id": "0xaaaae6f91c10",
+        "from": "0xaaaab438bf60",
+        "id": "0xaaaab43ddb30",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f294a0"
+        "to": "0xaaaab39315a0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5189203217, 12.9408273349], [77.5097016737, 12.9348240039]]
+        "coordinates": [[77.4820463560, 12.9168135525], [77.4728277716, 12.9108096854]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f43bb0",
-        "id": "0xaaaae6f4b5f0",
+        "from": "0xaaaab438c990",
+        "id": "0xaaaab4363e20",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f2c2c0"
+        "to": "0xaaaab4391b10"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5476898395, 13.0004892221], [77.5538479794, 12.9944888544]]
+        "coordinates": [[77.7545986407, 12.9845081329], [77.7545921408, 12.9846551362], [77.7544681047, 12.9868401364], [77.7543164007, 12.9890234592], [77.7541370520, 12.9912047719], [77.7539351910, 12.9933333111]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab438ddf0",
+        "id": "0xaaaab43a6140",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab437cfe0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.4799509426, 13.0664830545], [77.4861090399, 13.0604843274]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f445e0",
-        "id": "0xaaaae6c66d50",
+        "from": "0xaaaab438ecf0",
+        "id": "0xaaaab43e99f0",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f252b0"
+        "to": "0xaaaab43e9880"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9675127483], [77.5728675000, 12.9590695102]]
+        "coordinates": [[77.7545092989, 12.9759557000], [77.7548113001, 12.9759557000], [77.7547974401, 12.9781440754], [77.7547558620, 12.9803320982], [77.7546865723, 12.9825194349], [77.7545986407, 12.9845081329]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43910e0",
+        "id": "0xaaaab41830b0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab438ddf0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.4728277716, 12.9108096854], [77.4636091871, 12.9048056742]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4391b10",
+        "id": "0xaaaab4385980",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab40a29b0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5396062082, 12.9759557000], [77.5324355444, 12.9759557000], [77.5324476188, 12.9749928801], [77.5324838349, 12.9740306316], [77.5325441710, 12.9730695291], [77.5326255107, 12.9721451536]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4392540",
+        "id": "0xaaaab439a9b0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab437e970"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6727704894, 12.9759557000], [77.6818525793, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4392f70",
+        "id": "0xaaaab436cc30",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab4371380"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5521762076, 12.9203993880], [77.5510398749, 12.9208106953], [77.5496585407, 12.9213491248], [77.5466513733, 12.9142729170]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f46470",
-        "id": "0xaaaae6f168f0",
+        "from": "0xaaaab43939a0",
+        "id": "0xaaaab435cd80",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f10cb0"
+        "to": "0xaaaab4388c70"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5661788687, 12.9833385922], [77.5664517620, 12.9835670895], [77.5668050657, 12.9838372836], [77.5672447653, 12.9841409328], [77.5676234456, 12.9843762346], [77.5680914605, 12.9846366149], [77.5684919015, 12.9848347776], [77.5689837624, 12.9850494027], [77.5694866635, 12.9852381781], [77.5699131505, 12.9853753552], [77.5703454701, 12.9854939362], [77.5708707499, 12.9856113599], [77.5713128829, 12.9856882583], [77.5718474165, 12.9857551636], [77.5723848498, 12.9857942132], [77.5728675000, 12.9858054479], [77.5728675000, 12.9844420922]]
+        "coordinates": [[77.5819495899, 12.9759557000], [77.5910316799, 12.9759557000]]
       },
       "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f46ea0",
-        "id": "0xaaaae6f58240",
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4398b20",
+        "id": "0xaaaab42db0d0",
         "lines": [
           {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
           }],
-        "to": "0xaaaae6f5bed0"
+        "to": "0xaaaab43863b0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5832838044, 12.9177279757], [77.5846994065, 12.9179848781], [77.5861932899, 12.9182936155], [77.5875915970, 12.9186175949], [77.5889816348, 12.9189737795], [77.5904486161, 12.9193872888], [77.5918191387, 12.9198092444], [77.5932636393, 12.9202921200], [77.5933902095, 12.9203379333]]
+        "coordinates": [[77.7090988492, 12.9759557000], [77.7181809391, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab4399f80",
+        "id": "0xaaaab4386e80",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab43651f0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6216088082, 12.9048617686], [77.6274245027, 12.8963776612]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f47370",
-        "id": "0xaaaae6d1ffe0",
+        "from": "0xaaaab439b3e0",
+        "id": "0xaaaab435e2b0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f43650"
+        "to": "0xaaaab43a4cb0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.4861084415, 13.0604849104], [77.4922665813, 13.0544859962]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f48d30",
-        "id": "0xaaaae6d3f450",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f56d50"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.4984247211, 13.0484869364], [77.5045828609, 13.0424877309]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f4a190",
-        "id": "0xaaaae6f9f310",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f23e50"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5819496526, 12.9759557000], [77.5910318052, 12.9759557000]]
+        "coordinates": [[77.6909346693, 12.9759557000], [77.7000167592, 12.9759557000]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f4ca50",
-        "id": "0xaaaae6f95750",
+        "from": "0xaaaab439be10",
+        "id": "0xaaaab42dc560",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f955a0"
+        "to": "0xaaaab43a7570"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.4799503017, 13.0664836789], [77.4861084415, 13.0604849104]]
+        "coordinates": [[77.6364421296, 12.9759557000], [77.6455242196, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab439e6d0",
+        "id": "0xaaaab4377480",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab43830c0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5345302981, 12.8857486143], [77.5304899398, 12.8762397911]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f4d4f0",
-        "id": "0xaaaae6f42c20",
+        "from": "0xaaaab439fb30",
+        "id": "0xaaaab439dca0",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f48d30"
+        "to": "0xaaaab43750a0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6390563485, 12.8794079174], [77.6448720832, 12.8709228890]]
+        "coordinates": [[77.4912649405, 12.9228172752], [77.4820463560, 12.9168135525]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43a19c0",
+        "id": "0xaaaab4363d90",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab438c990"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5832837327, 12.9177283766], [77.5846993249, 12.9179852781], [77.5861055574, 12.9182748404], [77.5875915153, 12.9186179953], [77.5889815529, 12.9189741805], [77.5904485340, 12.9193876906], [77.5919043684, 12.9198370691], [77.5932635564, 12.9202925241], [77.5933900681, 12.9203383164]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f4e8e0",
-        "id": "0xaaaae6f596f0",
+        "from": "0xaaaab43a23f0",
+        "id": "0xaaaab4396c90",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f511d0"
+        "to": "0xaaaab438b530"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5107410007, 13.0364883800], [77.5168991405, 13.0304888836]]
+        "coordinates": [[77.7454272090, 12.9759557000], [77.7545092989, 12.9759557000]]
       },
       "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f4fd40",
-        "id": "0xaaaae6f600f0",
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43a2e20",
+        "id": "0xaaaab4098c10",
         "lines": [
           {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
           }],
-        "to": "0xaaaae6f5fbf0"
+        "to": "0xaaaab43910e0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6448720832, 12.8709228890], [77.6506878179, 12.8624375735]]
+        "coordinates": [[77.6274245027, 12.8963776612], [77.6332401973, 12.8878932661]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f511d0",
-        "id": "0xaaaae6f40910",
+        "from": "0xaaaab43a4cb0",
+        "id": "0xaaaab39314d0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f9f9d0"
+        "to": "0xaaaab438bf60"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5281389698, 12.9468305213], [77.5189203217, 12.9408273349]]
+        "coordinates": [[77.7000167592, 12.9759557000], [77.7090988492, 12.9759557000]]
       },
       "properties": {
         "dbg_lines": "Purple",
-        "from": "0xaaaae6f51bd0",
-        "id": "0xaaaae6f450a0",
+        "from": "0xaaaab43a7570",
+        "id": "0xaaaab43a1020",
         "lines": [
           {
             "color": "AA55A1",
             "id": "lPurple_Line",
             "label": "Purple"
           }],
-        "to": "0xaaaae6f43bb0"
+        "to": "0xaaaab4399f80"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6623192873, 12.8454660817], [77.6681350220, 12.8369799058]]
+        "coordinates": [[77.5004835249, 12.9288208537], [77.4912649405, 12.9228172752]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43a89d0",
+        "id": "0xaaaab439c8d0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab43a19c0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.7363451190, 12.9759557000], [77.7454272090, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43abcc0",
+        "id": "0xaaaab418bfb0",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab43a2e20"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.5373578628, 12.9528337227], [77.5281392783, 12.9468307223]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43ac6f0",
+        "id": "0xaaaab43adb50",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab436b7d0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6273600397, 12.9759557000], [77.6364421296, 12.9759557000]]
+      },
+      "properties": {
+        "dbg_lines": "Purple",
+        "from": "0xaaaab43ad120",
+        "id": "0xaaaab438fd40",
+        "lines": [
+          {
+            "color": "AA55A1",
+            "id": "lPurple_Line",
+            "label": "Purple"
+          }],
+        "to": "0xaaaab439e6d0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.6448715865, 12.8709236137], [77.6506872811, 12.8624383567]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f53a60",
-        "id": "0xaaaae6f94140",
+        "from": "0xaaaab43ddc90",
+        "id": "0xaaaab43e00e0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f30a10"
+        "to": "0xaaaab43dffd0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.4922665813, 13.0544859962], [77.4984247211, 13.0484869364]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f56d50",
-        "id": "0xaaaae6f99da0",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f4a190"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9337380785], [77.5728675000, 12.9252936961]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f5aa70",
-        "id": "0xaaaae6f27c00",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f5e790"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6216091444, 12.9048612782], [77.6274248791, 12.8963771122]]
+        "coordinates": [[77.6506872811, 12.8624383567], [77.6565029757, 12.8539528127]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f5af40",
-        "id": "0xaaaae6f3ad10",
+        "from": "0xaaaab43dffd0",
+        "id": "0xaaaab43e0320",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f28a70"
+        "to": "0xaaaab43e01b0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9506259857], [77.5728675000, 12.9421821751]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f5b4a0",
-        "id": "0xaaaae6f3eac0",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6f25ce0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9844420922], [77.5728675000, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f5bed0",
-        "id": "0xaaaae6f18780",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6c73d80"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9168490280], [77.5714303301, 12.9168656276], [77.5699042398, 12.9169196303], [77.5684696185, 12.9170046529], [77.5669480580, 12.9171312685], [77.5655194122, 12.9172845107], [77.5640060160, 12.9174834366], [77.5624982380, 12.9177194385], [77.5623627239, 12.9177440315]]
-      },
-      "properties": {
-        "dbg_lines": "Green",
-        "from": "0xaaaae6f5c3a0",
-        "id": "0xaaaae6f59120",
-        "lines": [
-          {
-            "color": "56B148",
-            "id": "lGreen_Line",
-            "label": "Green"
-          }],
-        "to": "0xaaaae6c54020"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9168490280], [77.5743046699, 12.9168656276], [77.5758307602, 12.9169196303], [77.5772653815, 12.9170046529], [77.5787869420, 12.9171312685], [77.5802155878, 12.9172845107], [77.5817289840, 12.9174834366], [77.5832367620, 12.9177194385], [77.5832838044, 12.9177279757]]
+        "coordinates": [[77.6565029757, 12.8539528127], [77.6623186703, 12.8454669820]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f5c3a0",
-        "id": "0xaaaae6f186f0",
+        "from": "0xaaaab43e01b0",
+        "id": "0xaaaab43e0560",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f47370"
+        "to": "0xaaaab43e03f0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6565035526, 12.8539519709], [77.6623192873, 12.8454660817]]
+        "coordinates": [[77.6623186703, 12.8454669820], [77.6681343648, 12.8369808647]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f5c930",
-        "id": "0xaaaae6f1ecd0",
+        "from": "0xaaaab43e03f0",
+        "id": "0xaaaab43e9720",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f53a60"
+        "to": "0xaaaab43e95b0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5728675000, 12.9252936961], [77.5728675000, 12.9168490280]]
+        "coordinates": [[77.5045833319, 13.0424872721], [77.5107414292, 13.0364879625]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f5e790",
-        "id": "0xaaaae6f54ec0",
+        "from": "0xaaaab43e0e10",
+        "id": "0xaaaab43e11c0",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f5c3a0"
+        "to": "0xaaaab43e1050"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5168991405, 13.0304888836], [77.5230572803, 13.0244892419]]
+        "coordinates": [[77.5107414292, 13.0364879625], [77.5168995266, 13.0304885075]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f5fbf0",
-        "id": "0xaaaae6f191e0",
+        "from": "0xaaaab43e1050",
+        "id": "0xaaaab43e1400",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae6f17cc0"
+        "to": "0xaaaab43e1290"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.4728270815, 12.9108092360], [77.4636084334, 12.9048051833]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f91700",
-        "id": "0xaaaae6f918e0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f5dd60"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6455247208, 12.9759557000], [77.6546068734, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f934d0",
-        "id": "0xaaaae6f93820",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f936b0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6546068734, 12.9759557000], [77.6636890259, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f936b0",
-        "id": "0xaaaae6f98e20",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f93980"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6636890259, 12.9759557000], [77.6727711785, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f93980",
-        "id": "0xaaaae6f99020",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f98eb0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.5304896474, 12.8762391031], [77.5264492612, 12.8667298535]]
+        "coordinates": [[77.5168995266, 13.0304885075], [77.5230576239, 13.0244889071]]
       },
       "properties": {
         "dbg_lines": "Green",
-        "from": "0xaaaae6f93cf0",
-        "id": "0xaaaae6f99b00",
+        "from": "0xaaaab43e1290",
+        "id": "0xaaaab43e1640",
         "lines": [
           {
             "color": "56B148",
             "id": "lGreen_Line",
             "label": "Green"
           }],
-        "to": "0xaaaae649ce10"
+        "to": "0xaaaab43e14d0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.5910318052, 12.9759557000], [77.6001139578, 12.9759557000]]
+        "coordinates": [[77.5230576239, 13.0244889071], [77.5292157212, 13.0184891614]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f955a0",
-        "id": "0xaaaae64ad320",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e14d0",
+        "id": "0xaaaab43e1880",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae64ad1b0"
+        "to": "0xaaaab43e1710"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7090997889, 12.9759557000], [77.7181819415, 12.9759557000]]
+        "coordinates": [[77.5292157212, 13.0184891614], [77.5353738186, 13.0124892704]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f95980",
-        "id": "0xaaaae6f95d30",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e1710",
+        "id": "0xaaaab43e1ac0",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f95bc0"
+        "to": "0xaaaab43e1950"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7181819415, 12.9759557000], [77.7272640941, 12.9759557000]]
+        "coordinates": [[77.5353738186, 13.0124892704], [77.5415319159, 13.0064892342]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f95bc0",
-        "id": "0xaaaae6f95f70",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e1950",
+        "id": "0xaaaab43e1d90",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f95e00"
+        "to": "0xaaaab43e1c20"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7272640941, 12.9759557000], [77.7363462467, 12.9759557000]]
+        "coordinates": [[77.5415319159, 13.0064892342], [77.5476900132, 13.0004890529]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f95e00",
-        "id": "0xaaaae6f938b0",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e1c20",
+        "id": "0xaaaab43e1fd0",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f96150"
+        "to": "0xaaaab43e1e60"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7363462467, 12.9759557000], [77.7454283993, 12.9759557000]]
+        "coordinates": [[77.5476900132, 13.0004890529], [77.5538481105, 12.9944887265]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f96150",
-        "id": "0xaaaae6f96470",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e1e60",
+        "id": "0xaaaab43e2210",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f96300"
+        "to": "0xaaaab43e20a0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7454283993, 12.9759557000], [77.7545105519, 12.9759557000]]
+        "coordinates": [[77.5538481105, 12.9944887265], [77.5600062079, 12.9884882551]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f96300",
-        "id": "0xaaaae6f966b0",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e20a0",
+        "id": "0xaaaab43e2450",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f96540"
+        "to": "0xaaaab43e22e0"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7545105519, 12.9759557000], [77.7548125552, 12.9759557000], [77.7547986952, 12.9781440754], [77.7547571175, 12.9803320982], [77.7546878283, 12.9825194349], [77.7545998943, 12.9845081919]]
+        "coordinates": [[77.5600062079, 12.9884882551], [77.5657200725, 12.9829205159], [77.5660446257, 12.9832230225], [77.5661799595, 12.9833373619]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f96540",
-        "id": "0xaaaae6f968f0",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e22e0",
+        "id": "0xaaaab43e2690",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f96780"
+        "to": "0xaaaab43e2520"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.7545998943, 12.9845081919], [77.7545933944, 12.9846551962], [77.7544693583, 12.9868401964], [77.7543176546, 12.9890235192], [77.7541383064, 12.9912048320], [77.7539364400, 12.9933334310]]
+        "coordinates": [[77.5661799595, 12.9833373619], [77.5664518116, 12.9835670412], [77.5668051154, 12.9838372351], [77.5672448154, 12.9841408838], [77.5676234961, 12.9843761850], [77.5680915114, 12.9846365644], [77.5684919529, 12.9848347263], [77.5689838144, 12.9850493502], [77.5694021927, 12.9852084807], [77.5699132035, 12.9853752999], [77.5704326124, 12.9855153426], [77.5708708038, 12.9856113012], [77.5714017601, 12.9857012756], [77.5718474710, 12.9857551007], [77.5723849045, 12.9857941477], [77.5728675000, 12.9858053800], [77.5728675000, 12.9844420336]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f96780",
-        "id": "0xaaaae6f96980",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e2520",
+        "id": "0xaaaab43e28d0",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f2e620"
+        "to": "0xaaaab43e2720"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6727711785, 12.9759557000], [77.6818533311, 12.9759557000]]
+        "coordinates": [[77.5728675000, 12.9844420336], [77.5728675000, 12.9759557000]]
       },
       "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f98eb0",
-        "id": "0xaaaae6f99260",
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e2720",
+        "id": "0xaaaab43e29a0",
         "lines": [
           {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
           }],
-        "to": "0xaaaae6f990f0"
+        "to": "0xaaaab40c2710"
       }
     }, 
     {
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": [[77.6818533311, 12.9759557000], [77.6909354837, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f990f0",
-        "id": "0xaaaae6f994a0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f99330"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6909354837, 12.9759557000], [77.7000176363, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f99330",
-        "id": "0xaaaae6f996e0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f99570"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.7000176363, 12.9759557000], [77.7090997889, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f99570",
-        "id": "0xaaaae6f95af0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f95980"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6182782630, 12.9759557000], [77.6273604156, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f99f20",
-        "id": "0xaaaae6f9a290",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f9a120"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6273604156, 12.9759557000], [77.6364425682, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f9a120",
-        "id": "0xaaaae6f957e0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f9a360"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6364425682, 12.9759557000], [77.6455247208, 12.9759557000]]
-      },
-      "properties": {
-        "dbg_lines": "Purple",
-        "from": "0xaaaae6f9a360",
-        "id": "0xaaaae6f935e0",
-        "lines": [
-          {
-            "color": "AA55A1",
-            "id": "lPurple_Line",
-            "label": "Purple"
-          }],
-        "to": "0xaaaae6f934d0"
-      }
-    }, 
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[77.6506878179, 12.8624375735], [77.6565035526, 12.8539519709]]
+        "coordinates": [[77.6681343648, 12.8369808647], [77.6739500594, 12.8284944610]]
       },
       "properties": {
         "dbg_lines": "Yellow",
-        "from": "0xaaaae6f9f9d0",
-        "id": "0xaaaae6c55010",
+        "from": "0xaaaab43e95b0",
+        "id": "0xaaaab43e97f0",
         "lines": [
           {
             "color": "F8D731",
             "id": "lYellow_Line",
             "label": "Yellow"
           }],
-        "to": "0xaaaae6f5c930"
+        "to": "0xaaaab40b5b50"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.4861090399, 13.0604843274], [77.4922671373, 13.0544854546]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e9880",
+        "id": "0xaaaab43e9c30",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab43e9ac0"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.4922671373, 13.0544854546], [77.4984252346, 13.0484864361]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e9ac0",
+        "id": "0xaaaab43e0d80",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab43e9d00"
+      }
+    }, 
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[77.4984252346, 13.0484864361], [77.5045833319, 13.0424872721]]
+      },
+      "properties": {
+        "dbg_lines": "Green",
+        "from": "0xaaaab43e9d00",
+        "id": "0xaaaab43e0f80",
+        "lines": [
+          {
+            "color": "56B148",
+            "id": "lGreen_Line",
+            "label": "Green"
+          }],
+        "to": "0xaaaab43e0e10"
       }
     }]
 }

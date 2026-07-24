@@ -20,6 +20,10 @@ CITIES = {
     "mumbai": {
         "bbox": (18.80, 72.70, 19.80, 73.60),
         "routes": ["subway", "train"],
+        "extras": [
+            'node["railway"="station"]["station"="monorail"]',
+            'way["railway"="monorail"]',
+        ],
     },
 }
 
@@ -32,12 +36,19 @@ def query(city):
         tag = '["colour"]' if r == "train" else ""
         clauses.append(f'  rel["type"="route"]["route"="{r}"]{tag}{box};')
     body = "\n".join(clauses)
-    return (
-        f"[out:json][timeout:300];\n(\n{body}\n)->.r;\n"
-        ".r out geom;\n"
-        "node(r.r);\n"
-        "out tags;\n"
-    )
+    parts = [
+        f"[out:json][timeout:300];",
+        f"(\n{body}\n)->.r;",
+        ".r out geom;",
+        "node(r.r);",
+        "out tags;",
+    ]
+    extras = CITIES[city].get("extras") or []
+    if extras:
+        extra_body = "\n".join(f"  {q}{box};" for q in extras)
+        parts.append(f"(\n{extra_body}\n);")
+        parts.append("out geom;")
+    return "\n".join(parts) + "\n"
 
 
 def fetch(city):

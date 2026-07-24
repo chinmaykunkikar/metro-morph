@@ -1,0 +1,77 @@
+{
+  "Central Line": {
+    "color": "#FF0000",
+    "status": "operational",
+    "stations": 51
+  },
+  "Green Line": {
+    "color": "#00A650",
+    "status": "construction",
+    "stations": 33
+  },
+  "Harbour Line": {
+    "color": "#303888",
+    "status": "operational",
+    "stations": 35
+  },
+  "Line 1": {
+    "color": "#00A0E3",
+    "status": "operational",
+    "stations": 12
+  },
+  "Line 2": {
+    "color": "#F5C518",
+    "status": "operational",
+    "stations": 17
+  },
+  "Line 2B": {
+    "color": "#F5C518",
+    "status": "operational",
+    "stations": 5
+  },
+  "Line 3": {
+    "color": "#00B7C2",
+    "status": "operational",
+    "stations": 27
+  },
+  "Line 7": {
+    "color": "#E31E24",
+    "status": "operational",
+    "stations": 14
+  },
+  "Line 9": {
+    "color": "#E31E24",
+    "status": "operational",
+    "stations": 4
+  },
+  "Monorail": {
+    "color": "#6C4A9E",
+    "status": "operational",
+    "stations": 17
+  },
+  "Navi Mumbai Line 1": {
+    "color": "#77248B",
+    "status": "operational",
+    "stations": 11
+  },
+  "Nerul-Uran line": {
+    "color": "#F0D808",
+    "status": "operational",
+    "stations": 9
+  },
+  "Trans-Harbour Line": {
+    "color": "#4B0082",
+    "status": "operational",
+    "stations": 17
+  },
+  "Vasai Road-Diva Line": {
+    "color": "#B82880",
+    "status": "operational",
+    "stations": 8
+  },
+  "Western Line": {
+    "color": "#EBCF1F",
+    "status": "operational",
+    "stations": 29
+  }
+}
