@@ -9,9 +9,9 @@ RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "out"
 
 LINE_COLORS = {
-    "Purple Line": "8B3A9E",
-    "Green Line": "00953B",
-    "Yellow Line": "F5C518",
+    "Purple Line": "AA55A1",
+    "Green Line": "56B148",
+    "Yellow Line": "F8D731",
 }
 
 MERGE_RADIUS_M = 1500
