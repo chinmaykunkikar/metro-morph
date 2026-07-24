@@ -5,3 +5,4 @@ data/out/morph-*.json
 __pycache__/
 hook.cache.json
 .claude/
+.impeccable/
