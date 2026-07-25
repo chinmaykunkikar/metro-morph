@@ -11,19 +11,25 @@ const { city, variant = 'named' } = Astro.props
 const art = buildStamp(city)
 const { field, stamp, printed, cancel } = art
 const uid = `${art.slug}-${variant}`
+
+const sigils = [
+  'M6 19A8 8 0 1 0 22 19A8 8 0 1 0 6 19M16 19A8 8 0 1 0 32 19A8 8 0 1 0 16 19',
+  'M3 19H27M27 9V29',
+  'M9 6V32M27 6V32M9 13H27M9 19H27M9 25H27',
+]
 ---
 
 <svg
   class="stamp-poster"
   viewBox={`0 0 ${field.width} ${field.height}`}
-  style={`--ground:${art.ground};--base:${art.base};--accent:${art.accent};--tone-0:${art.contourTones[0]};--tone-1:${art.contourTones[1]}`}
+  style={`--ground:${art.ground};--paper:${art.paperTone};--base:${art.base};--accent:${art.accent};--tone-0:${art.contourTones[0]};--tone-1:${art.contourTones[1]}`}
   data-variant={variant}
   role="img"
   aria-label={`${art.name} ${art.network}: octilinear schematic printed as a commemorative stamp, ${art.stationCount} stations on ${art.lineCount} lines`}
 >
   <defs>
     <filter id={`grain-${uid}`} x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="4" stitchTiles="stitch" seed="11" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" seed="11" />
       <feColorMatrix
         type="matrix"
         values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0.35 0.2 0 0"
@@ -31,8 +37,20 @@ const uid = `${art.slug}-${variant}`
     </filter>
 
     <filter id={`soft-${uid}`} x="-24%" y="-24%" width="155%" height="155%">
-      <feGaussianBlur stdDeviation="18" />
+      <feGaussianBlur stdDeviation="16" />
     </filter>
+
+    <!-- Optically variable ink. The stops are rewritten from the pointer, so
+         the element shifts hue with the viewing angle like a banknote. -->
+    <linearGradient id={`ovi-${uid}`} data-ovi x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3fd8c8" />
+      <stop offset="0.5" stop-color="#8f7ce8" />
+      <stop offset="1" stop-color="#e0b64a" />
+    </linearGradient>
+
+    <pattern id={`latent-${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#e8e6e0" stroke-width="1.1" />
+    </pattern>
 
     <clipPath id={`paper-${uid}`}>
       <path d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
@@ -43,14 +61,15 @@ const uid = `${art.slug}-${variant}`
 
   <rect class="stamp-ground" width={field.width} height={field.height} />
 
-  <text class="stamp-display" x="64" y="1046">{art.name.toUpperCase()}</text>
+  <text class="stamp-display" x="96" y="982">{art.name.toUpperCase()}</text>
 
   <g class="stamp-notes">
-    <text x="64" y="168">{art.stationCount} STATIONS</text>
-    <text x="64" y="204">{art.lineCount} LINES · OCTILINEAR</text>
-    <text x="64" y="240">{art.coordinates}</text>
-    <text x="64" y="1196">{PLATE[variant]}</text>
-    <text class="stamp-edge-note" transform="translate(1944 1196) rotate(-90)">
+    <text x="96" y="152">{art.network.toUpperCase()}</text>
+    <text x="96" y="184">{art.stationCount} STATIONS · {art.lineCount} LINES</text>
+    <text x="96" y="216">{art.coordinates}</text>
+    <text x="96" y="248">OCTILINEAR GRID · 45° ONLY</text>
+    <text x="96" y="1182">{PLATE[variant]}</text>
+    <text class="stamp-edge-note" transform="translate(1958 1182) rotate(-90)">
       INDIAN METRO SCHEMATICS · SERIES I
     </text>
   </g>
@@ -58,7 +77,7 @@ const uid = `${art.slug}-${variant}`
   <path
     class="stamp-cast"
     d={art.perforation}
-    transform={`translate(${stamp.x + 5} ${stamp.y + 17})`}
+    transform={`translate(${stamp.x + 4} ${stamp.y + 14})`}
     filter={`url(#soft-${uid})`}
   />
   <path class="stamp-paper" d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
@@ -72,15 +91,7 @@ const uid = `${art.slug}-${variant}`
         ))
       }
     </g>
-    <text class="stamp-value" x={printed.x + printed.width - 30} y={printed.y + printed.height - 26} text-anchor="end">
-      {art.denomination}
-    </text>
   </g>
-
-  <text class="stamp-country" x={printed.x + 28} y={printed.y + 58}>भारत</text>
-  <text class="stamp-latin" x={printed.x + 118} y={printed.y + 55}>INDIA</text>
-  <path class="stamp-device" d={art.octagram} transform={`translate(${printed.x + 296} ${printed.y + 44})`} />
-  <text class="stamp-machine" x={printed.x + 28} y={printed.y + printed.height - 8}>{art.machineLine}</text>
 
   <g class="stamp-diagram" transform={art.diagramTransform}>
     <g class="stamp-casing">
@@ -135,7 +146,7 @@ const uid = `${art.slug}-${variant}`
             y={label.y}
             text-anchor={label.anchor}
             font-size={art.labelSize}
-            stroke-width={art.labelSize * 0.26}
+            stroke-width={art.labelSize * 0.3}
           >
             {
               label.lines.map((line, index) => (
@@ -149,6 +160,61 @@ const uid = `${art.slug}-${variant}`
     }
   </g>
 
+  <g class="stamp-furniture">
+    <text class="stamp-country" x={printed.x + 26} y={printed.y + 50}>भारत</text>
+    <text class="stamp-latin" x={printed.x + 100} y={printed.y + 48}>INDIA</text>
+
+    <text
+      class="stamp-value"
+      x={printed.x + printed.width - 26}
+      y={printed.y + 56}
+      text-anchor="end"
+      fill={`url(#ovi-${uid})`}
+    >
+      {art.denomination}
+    </text>
+    <path
+      class="stamp-foil-patch"
+      d={art.octagram}
+      fill={`url(#ovi-${uid})`}
+      transform={`translate(${printed.x + printed.width - 46} ${printed.y + 116}) scale(1.9)`}
+    />
+
+    <rect
+      class="stamp-latent"
+      x={printed.x + printed.width - 92}
+      y={printed.y + printed.height - 92}
+      width="66"
+      height="66"
+      fill={`url(#latent-${uid})`}
+    />
+
+    <g class="stamp-sigils">
+      {
+        sigils.map((d, index) => (
+          <path d={d} transform={`translate(${printed.x + 26 + index * 52} ${printed.y + printed.height - 156})`} />
+        ))
+      }
+    </g>
+
+    {
+      art.lines.map((line, index) => (
+        <g transform={`translate(${printed.x + 26} ${printed.y + printed.height - 96 + index * 24})`}>
+          <rect width="30" height="5" y="-5" fill={line.color} />
+          <text class="stamp-legend" x="42" y="0">{line.name.toUpperCase()}</text>
+          <text class="stamp-legend" x="250" y="0" text-anchor="end">{line.stations}</text>
+        </g>
+      ))
+    }
+
+    <text class="stamp-serial" x={printed.x + printed.width - 26} y={printed.y + printed.height - 116} text-anchor="end">
+      {art.serial}
+    </text>
+    <text class="stamp-microtext" x={printed.x + 26} y={printed.y + printed.height - 12}>
+      {art.microtext}
+    </text>
+  </g>
+
   <g class="stamp-cancel">
     {art.cancel.killers.map((killer) => <path d={killer} />)}
     <circle cx={cancel.x} cy={cancel.y} r={cancel.outer} />
@@ -158,7 +224,7 @@ const uid = `${art.slug}-${variant}`
         {art.name.toUpperCase()} G.P.O.
       </textPath>
     </text>
-    <text class="stamp-cancel-date" x={cancel.x} y={cancel.y + 16} text-anchor="middle">
+    <text class="stamp-cancel-date" x={cancel.x} y={cancel.y + 12} text-anchor="middle">
       26 · 01 · {art.issued}
     </text>
   </g>
@@ -177,7 +243,7 @@ const uid = `${art.slug}-${variant}`
 
 <style>
   .stamp-poster {
-    --ink: #f6f3ec;
+    --ink: #e8e6e0;
     display: block;
     width: 100%;
     height: auto;
@@ -188,12 +254,12 @@ const uid = `${art.slug}-${variant}`
   }
 
   .stamp-cast {
-    fill: #2a0a03;
-    opacity: 0.5;
+    fill: #000000;
+    opacity: 0.72;
   }
 
   .stamp-paper {
-    fill: var(--ink);
+    fill: var(--paper);
   }
 
   .stamp-base {
@@ -202,11 +268,11 @@ const uid = `${art.slug}-${variant}`
 
   .stamp-grain {
     mix-blend-mode: overlay;
-    opacity: 0.13;
+    opacity: 0.1;
   }
 
-  /* Topographic tint: the network stroked at thirty-two descending widths, so
-     the security pattern is generated by the subject rather than laid over it. */
+  /* Topographic tint: the network stroked at fifty descending widths, so the
+     security pattern is generated by the subject rather than laid over it. */
   .stamp-contours path {
     fill: none;
     stroke-linecap: round;
@@ -221,9 +287,8 @@ const uid = `${art.slug}-${variant}`
     stroke: var(--tone-1);
   }
 
-  /* Casing in the paper's own base colour: invisible on the printed panel, and
-     the thing that keeps the bands legible where the network runs off the
-     stamp onto the field. */
+  /* Casing in the panel's own colour: invisible on the panel, and the thing
+     that keeps the bands legible where one arm crosses the perforation. */
   .stamp-casing path {
     fill: none;
     stroke: var(--base);
@@ -240,12 +305,12 @@ const uid = `${art.slug}-${variant}`
 
   .stamp-plate {
     mix-blend-mode: screen;
-    opacity: 0.4;
+    opacity: 0.34;
   }
 
   .stamp-plate path[data-status='construction'],
   .stamp-ink path[data-status='construction'] {
-    stroke-dasharray: 34 22;
+    stroke-dasharray: 26 16;
   }
 
   .stamp-station {
@@ -256,92 +321,119 @@ const uid = `${art.slug}-${variant}`
   .stamp-label {
     fill: var(--ink);
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     paint-order: stroke;
     stroke: var(--base);
     stroke-linejoin: round;
   }
 
-  .stamp-value {
-    fill: var(--accent);
-    font-size: 380px;
-    font-weight: 200;
-    letter-spacing: -0.04em;
-    opacity: 0.9;
+  .stamp-furniture text {
+    fill: var(--ink);
   }
 
   .stamp-country {
-    fill: var(--ink);
     font-family: var(--font-devanagari);
-    font-size: 30px;
+    font-size: 25px;
     font-weight: 400;
   }
 
   .stamp-latin {
-    fill: var(--ink);
-    font-size: 25px;
+    font-size: 21px;
     font-weight: 300;
-    letter-spacing: 0.34em;
+    letter-spacing: 0.32em;
   }
 
-  .stamp-device {
-    fill: var(--accent);
+  .stamp-furniture .stamp-value {
+    font-size: 58px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
   }
 
-  .stamp-machine {
-    fill: var(--ink);
-    font-size: 15px;
+  .stamp-foil-patch {
+    opacity: 0.82;
+  }
+
+  .stamp-latent {
+    opacity: 0.11;
+  }
+
+  .stamp-sigils path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.5;
+  }
+
+  .stamp-furniture .stamp-legend {
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.16em;
-    opacity: 0.6;
+    opacity: 0.62;
+  }
+
+  .stamp-furniture .stamp-serial {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    opacity: 0.5;
+  }
+
+  .stamp-furniture .stamp-microtext {
+    font-size: 5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    opacity: 0.4;
   }
 
   .stamp-cancel path {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 5;
+    stroke-width: 4;
     stroke-linecap: round;
-    opacity: 0.5;
+    opacity: 0.16;
   }
 
   .stamp-cancel circle {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 4;
-    opacity: 0.6;
+    stroke-width: 3;
+    opacity: 0.2;
   }
 
   .stamp-cancel text {
     fill: var(--ink);
-    opacity: 0.62;
+    opacity: 0.22;
     font-weight: 500;
   }
 
   .stamp-cancel-arc {
-    font-size: 23px;
+    font-size: 20px;
     letter-spacing: 0.14em;
   }
 
   .stamp-cancel-date {
-    font-size: 26px;
+    font-size: 22px;
     letter-spacing: 0.06em;
   }
 
   .stamp-display {
     fill: var(--ink);
-    font-size: 132px;
+    font-size: 92px;
     font-weight: 200;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.01em;
+    opacity: 0.9;
   }
 
   .stamp-notes text {
     fill: var(--ink);
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.2em;
+    opacity: 0.66;
   }
 
   .stamp-edge-note {
-    opacity: 0.72;
+    opacity: 0.42;
   }
 </style>

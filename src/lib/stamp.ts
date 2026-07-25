@@ -14,39 +14,41 @@ export const PLATE: Record<Variant, string> = {
 }
 
 const FIELD = { width: 2000, height: 1250 }
-const STAMP = { x: 860, y: 42, width: 820, height: 1107 }
-const PAPER_MARGIN = 32
+const STAMP = { x: 1010, y: 92, width: 780, height: 1053 }
+const PAPER_MARGIN = 30
 
-// The series field is a fixed postal vermilion, not a tint of whichever line
-// happens to have the most stations. Every city sits on the same ground so the
-// set reads as one issue, and nothing inherits the subject's hue by accident.
-const SERIES_FIELD = '#c13b1e'
-const SERIES_BASE = '#0b0a0f'
+// One dark theme throughout. Four near-black values a few points apart: the
+// surround, the paper, the printed panel, and the security tint. Everything
+// that reads as colour comes from the real line inks and the foil.
+const SERIES_FIELD = '#07070a'
+const SERIES_PAPER = '#17171e'
+const SERIES_BASE = '#0c0c11'
 
-const PERF_RADIUS = 13
-const PERF_PITCH = 30
-const PERF_JITTER = 1.3
+const PERF_RADIUS = 12
+const PERF_PITCH = 28
+const PERF_JITTER = 1.2
 
-// Field-space target for the schematic. Deliberately starts left of the stamp's
-// printed edge so the western end of the network runs off the paper.
-const DIAGRAM = { x: 548, y: 196, width: 1030 }
+// Field-space target for the schematic. Overhangs the printed panel by a few
+// dozen units on each side so one arm crosses the perforation, and no more.
+const DIAGRAM = { x: 984, y: 302, width: 800 }
 
-const CONTOUR_WIDEST = 860
-const CONTOUR_STEP = 15
-const CONTOUR_LAYERS = 54
+const CONTOUR_WIDEST = 700
+const CONTOUR_STEP = 13
+const CONTOUR_LAYERS = 50
 
-const BAND_WIDTH = 21
-const CASING_EXTRA = 11
-const LABEL_SIZE = 18
-const RING_RADIUS = 13
-const DOT_RADIUS = 7.5
-const GLYPH_STROKE = 3.4
+const BAND_WIDTH = 15
+const CASING_EXTRA = 8
+const LABEL_SIZE = 14
+const RING_RADIUS = 10
+const DOT_RADIUS = 5.5
+const GLYPH_STROKE = 2.6
 const SIMPLIFY_EPSILON = 2
-const PLATE_SHIFT = 2.4
-const OCTAGRAM_RADIUS = 21
+const PLATE_SHIFT = 1.8
+const OCTAGRAM_RADIUS = 15
 
-const CANCEL = { x: 1706, y: 152, outer: 124, inner: 104 }
-const KILLER = { count: 5, gap: 22, amplitude: 8, period: 130 }
+const CANCEL = { x: 1806, y: 190, outer: 112, inner: 94 }
+const KILLER = { count: 5, gap: 19, amplitude: 7, period: 120 }
+const MICROTEXT_LENGTH = 210
 
 const DENOMINATION = '₹5'
 const ISSUED = '2026'
@@ -61,9 +63,12 @@ export type StampArt = {
   stamp: Rect
   printed: Rect
   ground: string
+  paperTone: string
   base: string
   accent: string
   contourTones: [string, string]
+  microtext: string
+  serial: string
   perforation: string
   diagramTransform: string
   networkPath: string
@@ -403,9 +408,14 @@ export function buildStamp(slug: string): StampArt {
     stamp: STAMP,
     printed,
     ground: SERIES_FIELD,
+    paperTone: SERIES_PAPER,
     base: SERIES_BASE,
     accent: vividColor(map.lines),
-    contourTones: ['#151320', '#1d1a2b'],
+    contourTones: ['#101017', '#16161f'],
+    // Microprinting: the machine line repeated at a size where it reads as a
+    // hairline rule until you zoom in, which is the point of it.
+    microtext: `${machineLine.replace(/<+$/, '')} `.repeat(Math.ceil(MICROTEXT_LENGTH / 24)),
+    serial: `${city.name.slice(0, 3).toUpperCase()} · 0001 · ${ISSUED}`,
     perforation: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH),
     diagramTransform: `translate(${fixed(tx)} ${fixed(ty)}) scale(${scale.toFixed(4)})`,
     // One concatenated path so each topographic layer costs a single node
