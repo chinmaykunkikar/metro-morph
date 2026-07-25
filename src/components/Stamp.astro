@@ -175,7 +175,7 @@ const sigils = [
     </g>
   </g>
 
-  <g class="stamp-furniture">
+  <g class="stamp-furniture" clip-path={`url(#paper-${uid})`}>
     <text class="stamp-country" x={printed.x + 26} y={printed.y + 50}>भारत</text>
     <text class="stamp-latin" x={printed.x + 100} y={printed.y + 48}>INDIA</text>
 
@@ -225,7 +225,13 @@ const sigils = [
     <text class="stamp-serial" x={printed.x + printed.width - 26} y={printed.y + printed.height - 116} text-anchor="end">
       {art.serial}
     </text>
-    <text class="stamp-microtext" x={printed.x + 26} y={printed.y + printed.height - 12}>
+    <text
+      class="stamp-microtext"
+      x={printed.x + 26}
+      y={printed.y + printed.height - 12}
+      textLength={art.microtextWidth}
+      lengthAdjust="spacing"
+    >
       {art.microtext}
     </text>
   </g>

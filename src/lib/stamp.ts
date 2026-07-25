@@ -53,7 +53,9 @@ const OCTAGRAM_RADIUS = 15
 
 const CANCEL = { x: 1806, y: 190, outer: 112, inner: 94 }
 const KILLER = { count: 5, gap: 19, amplitude: 7, period: 120 }
-const MICROTEXT_LENGTH = 210
+const MICROTEXT_SIZE = 5
+const MICROTEXT_TRACK = 0.06
+const MICROTEXT_INSET = 26
 
 const DENOMINATION = '₹5'
 const ISSUED = '2026'
@@ -73,6 +75,7 @@ export type StampArt = {
   accent: string
   contourTones: [string, string]
   microtext: string
+  microtextWidth: number
   serial: string
   perforation: string
   perforationUnit: string
@@ -374,6 +377,17 @@ function graphCentre(slug: string) {
   }
 }
 
+// The character count is only an estimate, because glyph advance depends on
+// whichever font the host actually resolves. textLength on the element makes the
+// fit exact; this just gets close enough that the spacing correction is
+// invisible at five pixels.
+function microprint(line: string, width: number) {
+  const advance = MICROTEXT_SIZE * (0.64 + MICROTEXT_TRACK)
+  const fits = Math.max(1, Math.floor(width / advance))
+  const unit = `${line.replace(/<+$/, '')} `
+  return unit.repeat(Math.ceil(fits / unit.length)).slice(0, fits)
+}
+
 // The document accent has to survive on a near-black base, so it is the most
 // vivid operational line rather than the one with the most stations.
 function vividColor(lines: CityMap['lines']) {
@@ -487,8 +501,11 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     accent: vividColor(map.lines),
     contourTones: ['#26262f', '#2c2c38'],
     // Microprinting: the machine line repeated at a size where it reads as a
-    // hairline rule until you zoom in, which is the point of it.
-    microtext: `${machineLine.replace(/<+$/, '')} `.repeat(Math.ceil(MICROTEXT_LENGTH / 24)),
+    // hairline rule until you zoom in, which is the point of it. Sized to the
+    // panel from the glyph advance and cut to length, because repeating by a
+    // fixed count runs it off the paper.
+    microtext: microprint(machineLine, printed.width - MICROTEXT_INSET * 2),
+    microtextWidth: printed.width - MICROTEXT_INSET * 2,
     serial: `${city.name.slice(0, 3).toUpperCase()} · 0001 · ${ISSUED}`,
     perforation: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH),
     perforationUnit: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH, true),
