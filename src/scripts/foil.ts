@@ -7,12 +7,14 @@ void main() {
 }
 `
 
-// Intaglio relief lit by the cursor. The security contours are rasterised to a
-// height field, differenced into a normal, and given a specular term whose light
-// sits where the pointer is. The oil film only tints the highlight, so colour
-// appears where the relief catches light instead of washing over everything.
-// The phase is perturbed by the film itself, which is what stops the
-// interference bands reading as regular diagonal stripes.
+// Intaglio relief lit by the cursor. The contours are rasterised to a height
+// field, blurred into a continuous surface, differenced into a normal, and given
+// a tight specular term whose light sits where the pointer is.
+//
+// The blur is load-bearing. A terraced height field differences into a staircase
+// gradient: flat inside each step, spiking at every edge, which flips the normal
+// violently and fires the highlight as hard-edged fans. Smooth surface, smooth
+// normals, smooth highlight.
 const FRAGMENT = `
 precision mediump float;
 varying vec2 vUv;
@@ -21,6 +23,7 @@ uniform sampler2D uRelief;
 uniform vec2 uTilt;
 uniform vec2 uTexel;
 uniform float uAspect;
+uniform float uReliefGain;
 
 vec3 spectrum(float phase) {
   return 0.5 + 0.5 * cos(6.28318 * (phase + vec3(0.0, 0.35, 0.7)));
@@ -36,25 +39,24 @@ void main() {
 
   float hx = height(flipped + vec2(uTexel.x, 0.0)) - height(flipped - vec2(uTexel.x, 0.0));
   float hy = height(flipped + vec2(0.0, uTexel.y)) - height(flipped - vec2(0.0, uTexel.y));
-  vec3 normal = normalize(vec3(-hx * 26.0, -hy * 26.0, 1.0));
+  vec3 normal = normalize(vec3(-hx * uReliefGain, -hy * uReliefGain, 1.0));
 
-  vec3 light = normalize(vec3(uTilt.x * 1.5, -uTilt.y * 1.5, 0.62));
+  vec3 light = normalize(vec3(uTilt.x, -uTilt.y, 1.4));
+  float lambert = max(dot(normal, light), 0.0);
   vec3 halfway = normalize(light + vec3(0.0, 0.0, 1.0));
-  float spec = pow(max(dot(normal, halfway), 0.0), 30.0);
-  float grazing = pow(1.0 - max(dot(normal, vec3(0.0, 0.0, 1.0)), 0.0), 0.7);
+  float spec = pow(max(dot(normal, halfway), 0.0), 64.0);
 
-  vec3 film = texture2D(uFilm, clamp(flipped + uTilt * 0.04, 0.002, 0.998)).rgb;
-  float energy = clamp(dot(film, vec3(0.36, 0.5, 0.14)) * 3.4, 0.0, 1.0);
+  vec3 film = texture2D(uFilm, clamp(flipped + uTilt * 0.03, 0.002, 0.998)).rgb;
+  float energy = clamp(dot(film, vec3(0.36, 0.5, 0.14)) * 2.6, 0.0, 1.0);
 
-  // Organic phase: the film's own luminance drags the bands off any straight
-  // diagonal, so the interference follows the blooms.
-  float phase = dot(centred, uTilt) * 1.6 + energy * 1.9 + height(flipped) * 1.3;
-  vec3 hue = spectrum(fract(phase));
+  // Organic phase: the film's own luminance and the surface height drag the
+  // bands off any straight diagonal, so nothing reads as a regular grating.
+  float phase = dot(centred, uTilt) * 0.85 + energy * 1.4 + height(flipped) * 0.8;
+  vec3 sheen = mix(vec3(1.0), spectrum(fract(phase)), 0.28);
 
-  vec3 tint = mix(vec3(0.62), hue, 0.55);
-  vec3 lit = tint * spec * 1.5 * (0.35 + energy * 0.65)
-           + hue * grazing * energy * 0.1
-           + film * 0.16;
+  vec3 lit = sheen * spec * (0.16 + energy * 0.44)
+           + sheen * lambert * energy * 0.045
+           + film * 0.06;
 
   float edge = smoothstep(0.0, 0.02, vUv.x) * smoothstep(1.0, 0.98, vUv.x)
              * smoothstep(0.0, 0.014, vUv.y) * smoothstep(1.0, 0.986, vUv.y);
@@ -73,6 +75,8 @@ type Spec = {
 }
 
 const RELIEF_WIDTH = 512
+const RELIEF_SMOOTH = 7
+const RELIEF_GAIN = 5.5
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
@@ -122,7 +126,22 @@ function reliefMap(spec: Spec) {
     ctx.lineWidth = width / spec.scale
     ctx.stroke(path)
   })
-  return canvas
+
+  // Smoothed by downscaling and scaling back up on bilinear filtering, rather
+  // than ctx.filter, which Safari only got in 18 and silently ignores before
+  // that. A silently-ignored blur puts the terraces straight back.
+  const small = document.createElement('canvas')
+  small.width = Math.max(2, Math.round(canvas.width / RELIEF_SMOOTH))
+  small.height = Math.max(2, Math.round(canvas.height / RELIEF_SMOOTH))
+  const down = small.getContext('2d')
+  const smooth = document.createElement('canvas')
+  smooth.width = canvas.width
+  smooth.height = canvas.height
+  const up = smooth.getContext('2d')
+  if (!down || !up) return canvas
+  down.drawImage(canvas, 0, 0, small.width, small.height)
+  up.drawImage(small, 0, 0, smooth.width, smooth.height)
+  return smooth
 }
 
 function upload(gl: WebGLRenderingContext, unit: number, source: TexImageSource) {
@@ -172,6 +191,7 @@ export function mountFoil(host: HTMLElement) {
   upload(gl, 1, relief)
   gl.uniform1i(gl.getUniformLocation(handle, 'uRelief'), 1)
   gl.uniform2f(gl.getUniformLocation(handle, 'uTexel'), 1 / relief.width, 1 / relief.height)
+  gl.uniform1f(gl.getUniformLocation(handle, 'uReliefGain'), RELIEF_GAIN)
 
   const tiltUniform = gl.getUniformLocation(handle, 'uTilt')
   const aspectUniform = gl.getUniformLocation(handle, 'uAspect')
