@@ -6,7 +6,7 @@ export type City = {
 }
 
 export const CITIES: City[] = [
-  { slug: 'mumbai', name: 'Mumbai', network: 'Suburban, Metro & Monorail', status: 'live' },
+  { slug: 'mumbai', name: 'Mumbai', network: 'Suburban & Metro', status: 'live' },
   { slug: 'bengaluru', name: 'Bengaluru', network: 'Namma Metro', status: 'live' },
 ]
 
