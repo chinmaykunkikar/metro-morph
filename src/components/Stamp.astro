@@ -8,9 +8,16 @@ type Props = {
 }
 
 const { city, variant = 'named' } = Astro.props
-const art = buildStamp(city)
+const art = buildStamp(city, variant)
 const { field, stamp, printed, cancel } = art
 const uid = `${art.slug}-${variant}`
+
+const foil = {
+  x: stamp.x / field.width,
+  y: stamp.y / field.height,
+  w: stamp.width / field.width,
+  h: stamp.height / field.height,
+}
 
 const sigils = [
   'M6 19A8 8 0 1 0 22 19A8 8 0 1 0 6 19M16 19A8 8 0 1 0 32 19A8 8 0 1 0 16 19',
@@ -19,7 +26,16 @@ const sigils = [
 ]
 ---
 
-<svg
+<div
+  class="stamp-host"
+  data-foil
+  data-foil-texture="/textures/oil-film.jpg"
+  data-foil-x={foil.x}
+  data-foil-y={foil.y}
+  data-foil-w={foil.w}
+  data-foil-h={foil.h}
+>
+  <svg
   class="stamp-poster"
   viewBox={`0 0 ${field.width} ${field.height}`}
   style={`--ground:${art.ground};--paper:${art.paperTone};--base:${art.base};--accent:${art.accent};--tone-0:${art.contourTones[0]};--tone-1:${art.contourTones[1]}`}
@@ -43,9 +59,9 @@ const sigils = [
     <!-- Optically variable ink. The stops are rewritten from the pointer, so
          the element shifts hue with the viewing angle like a banknote. -->
     <linearGradient id={`ovi-${uid}`} data-ovi x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#3fd8c8" />
-      <stop offset="0.5" stop-color="#8f7ce8" />
-      <stop offset="1" stop-color="#e0b64a" />
+      <stop offset="0" stop-color="#5c5c66" />
+      <stop offset="0.45" stop-color="#c9c7c2" />
+      <stop offset="1" stop-color="#6d6a74" />
     </linearGradient>
 
     <pattern id={`latent-${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -93,7 +109,8 @@ const sigils = [
     </g>
   </g>
 
-  <g class="stamp-diagram" transform={art.diagramTransform}>
+  <g clip-path={`url(#paper-${uid})`}>
+    <g class="stamp-diagram" transform={art.diagramTransform}>
     <g class="stamp-casing">
       {art.bands.map((band) => <path d={band.d} stroke-width={art.casingWidth} />)}
     </g>
@@ -158,6 +175,7 @@ const sigils = [
           </text>
         ))
     }
+    </g>
   </g>
 
   <g class="stamp-furniture">
@@ -241,7 +259,27 @@ const sigils = [
   </g>
 </svg>
 
+  <canvas class="stamp-foil" data-foil-canvas aria-hidden="true"></canvas>
+</div>
+
 <style>
+  .stamp-host {
+    position: relative;
+    display: block;
+  }
+
+  .stamp-foil {
+    position: absolute;
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms ease;
+  }
+
+  .stamp-foil[data-ready] {
+    opacity: 0.46;
+  }
+
   .stamp-poster {
     --ink: #e8e6e0;
     display: block;
@@ -437,3 +475,9 @@ const sigils = [
     opacity: 0.42;
   }
 </style>
+
+<script>
+  import { mountFoil } from '../scripts/foil'
+
+  document.querySelectorAll<HTMLElement>('[data-foil]').forEach((host) => mountFoil(host))
+</script>

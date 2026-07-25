@@ -28,20 +28,24 @@ const PERF_RADIUS = 12
 const PERF_PITCH = 28
 const PERF_JITTER = 1.2
 
-// Field-space target for the schematic. Overhangs the printed panel by a few
-// dozen units on each side so one arm crosses the perforation, and no more.
-const DIAGRAM = { x: 984, y: 302, width: 800 }
+// The schematic is fitted inside the printed panel and pushed off-axis. The
+// unnamed plate scales past the panel instead, so the network is cropped by the
+// perforation rather than drifting out onto the surround.
+const DIAGRAM_INSET = 58
+const DIAGRAM_CROP = 1.34
+const DIAGRAM_BIAS_X = 0.34
+const DIAGRAM_BIAS_Y = 0.44
 
-const CONTOUR_WIDEST = 700
-const CONTOUR_STEP = 13
-const CONTOUR_LAYERS = 50
+const CONTOUR_WIDEST = 620
+const CONTOUR_STEP = 9
+const CONTOUR_LAYERS = 64
 
-const BAND_WIDTH = 15
-const CASING_EXTRA = 8
-const LABEL_SIZE = 14
-const RING_RADIUS = 10
-const DOT_RADIUS = 5.5
-const GLYPH_STROKE = 2.6
+const BAND_WIDTH = 9
+const CASING_EXTRA = 5
+const LABEL_SIZE = 13
+const RING_RADIUS = 8
+const DOT_RADIUS = 4.5
+const GLYPH_STROKE = 2
 const SIMPLIFY_EPSILON = 2
 const PLATE_SHIFT = 1.8
 const OCTAGRAM_RADIUS = 15
@@ -334,7 +338,7 @@ function vividColor(lines: CityMap['lines']) {
   return best
 }
 
-export function buildStamp(slug: string): StampArt {
+export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
   const city = CITIES.find((entry) => entry.slug === slug)
   if (!city) throw new Error(`unknown city ${slug}`)
 
@@ -348,17 +352,22 @@ export function buildStamp(slug: string): StampArt {
     height: STAMP.height - PAPER_MARGIN * 2,
   }
 
-  const scale = DIAGRAM.width / bounds.width
-  const tx = DIAGRAM.x - bounds.x * scale
-  const ty = DIAGRAM.y - bounds.y * scale
+  const zone = {
+    x: printed.x + DIAGRAM_INSET,
+    y: printed.y + DIAGRAM_INSET,
+    width: printed.width - DIAGRAM_INSET * 2,
+    height: printed.height - DIAGRAM_INSET * 2,
+  }
+  const fit = Math.min(zone.width / bounds.width, zone.height / bounds.height)
+  const scale = variant === 'unnamed' ? fit * DIAGRAM_CROP : fit
+  const tx = zone.x + (zone.width - bounds.width * scale) * DIAGRAM_BIAS_X - bounds.x * scale
+  const ty = zone.y + (zone.height - bounds.height * scale) * DIAGRAM_BIAS_Y - bounds.y * scale
 
-  // Labels are placed in the whole field, not inside a panel, because the
-  // network deliberately runs off the paper and its names have to follow it.
   const labelViewBox = [
-    (24 - tx) / scale,
-    (24 - ty) / scale,
-    (FIELD.width - 48) / scale,
-    (FIELD.height - 48) / scale,
+    (STAMP.x + 14 - tx) / scale,
+    (STAMP.y + 14 - ty) / scale,
+    (STAMP.width - 28) / scale,
+    (STAMP.height - 28) / scale,
   ].join(' ')
 
   const type = { fontSize: LABEL_SIZE / scale, offset: (LABEL_SIZE + RING_RADIUS) / scale }
