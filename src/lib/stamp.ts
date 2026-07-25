@@ -13,42 +13,40 @@ export const PLATE: Record<Variant, string> = {
   mono: 'PLATE C · MONOCHROME',
 }
 
-const PAPER_LONG = 1215
-const PAPER_RATIO = 1.35
-const GUTTER_LEFT = 900
-const GUTTER_RIGHT = 200
-const GUTTER_Y = 92
+const FIELD = { width: 2000, height: 1250 }
+const STAMP = { x: 860, y: 42, width: 820, height: 1107 }
+const PAPER_MARGIN = 32
+
+// The series field is a fixed postal vermilion, not a tint of whichever line
+// happens to have the most stations. Every city sits on the same ground so the
+// set reads as one issue, and nothing inherits the subject's hue by accident.
+const SERIES_FIELD = '#c13b1e'
+const SERIES_BASE = '#0b0a0f'
 
 const PERF_RADIUS = 13
 const PERF_PITCH = 30
-const PERF_JITTER = 1.2
+const PERF_JITTER = 1.3
 
-const PAPER_MARGIN = 22
-const ZONE_HEADER = 96
-const ZONE_PANEL = 672
-const ZONE_SIGIL = 130
-const ZONE_CODE = 70
+// Field-space target for the schematic. Deliberately starts left of the stamp's
+// printed edge so the western end of the network runs off the paper.
+const DIAGRAM = { x: 548, y: 196, width: 1030 }
 
-const DIAGRAM_MARGIN_X = 24
-const DIAGRAM_INSET_TOP = 22
-const DIAGRAM_INSET_BOTTOM = 20
-const DIAGRAM_FILL = 0.88
-const DIAGRAM_BIAS_X = 0.16
-const DIAGRAM_BIAS_Y = 0.3
+const CONTOUR_WIDEST = 860
+const CONTOUR_STEP = 15
+const CONTOUR_LAYERS = 54
 
-const CONTOUR_WIDEST = 640
-const CONTOUR_STEP = 19
-const CONTOUR_LAYERS = 32
-
-const BAND_WIDTH = 22
-const LABEL_SIZE = 19
-const RING_RADIUS = 14
-const DOT_RADIUS = 8
-const GLYPH_STROKE = 3.6
+const BAND_WIDTH = 21
+const CASING_EXTRA = 11
+const LABEL_SIZE = 18
+const RING_RADIUS = 13
+const DOT_RADIUS = 7.5
+const GLYPH_STROKE = 3.4
 const SIMPLIFY_EPSILON = 2
 const PLATE_SHIFT = 2.4
-const OCTAGRAM_RADIUS = 22
-const OCTAGON_RADIUS = 34
+const OCTAGRAM_RADIUS = 21
+
+const CANCEL = { x: 1706, y: 152, outer: 124, inner: 104 }
+const KILLER = { count: 5, gap: 22, amplitude: 8, period: 130 }
 
 const DENOMINATION = '₹5'
 const ISSUED = '2026'
@@ -59,27 +57,24 @@ export type StampArt = {
   slug: string
   name: string
   network: string
+  field: Rect & { width: number; height: number }
+  stamp: Rect
+  printed: Rect
   ground: string
   base: string
   accent: string
   contourTones: [string, string]
-  paper: { width: number; height: number }
-  field: { width: number; height: number; x: number; y: number }
-  printed: Rect
-  panel: Rect
-  sigilRow: number
-  codeRow: number
-  titleRow: number
   perforation: string
   diagramTransform: string
   networkPath: string
   contours: { width: number; tone: number }[]
   octagram: string
-  octagon: string
+  cancel: { x: number; y: number; outer: number; inner: number; arc: string; killers: string[] }
   bands: { d: string; color: string; shiftX: number; shiftY: number; status: string }[]
   stations: { kind: 'interchange' | 'terminus'; x: number; y: number }[]
   labels: PlacedLabel[]
   bandWidth: number
+  casingWidth: number
   labelSize: number
   ringRadius: number
   dotRadius: number
@@ -168,13 +163,18 @@ function octagram(radius: number) {
   return `${d}Z`
 }
 
-function octagon(radius: number) {
-  return `${Array.from({ length: 8 }, (_, i) => {
-    const angle = (i / 8) * Math.PI * 2 + Math.PI / 8
-    const x = Math.cos(angle) * radius
-    const y = Math.sin(angle) * radius
-    return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`
-  }).join('')}Z`
+function killerBars(startX: number, centreY: number, endX: number) {
+  const steps = 54
+  return Array.from({ length: KILLER.count }, (_, row) => {
+    const base = centreY + (row - (KILLER.count - 1) / 2) * KILLER.gap
+    let d = ''
+    for (let step = 0; step <= steps; step += 1) {
+      const x = startX + (endX - startX) * (step / steps)
+      const y = base + Math.sin((x / KILLER.period) * Math.PI * 2) * KILLER.amplitude
+      d += `${step === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
+    }
+    return d
+  })
 }
 
 function perpendicular(points: number[], index: number, start: number, end: number) {
@@ -190,7 +190,7 @@ function perpendicular(points: number[], index: number, start: number, end: numb
 }
 
 // The octilinear solver emits micro-zigzags along runs that should be dead
-// straight. At an 11px band they are invisible; at 22 they pinch the band and
+// straight. At an 11px band they are invisible; at 21 they pinch the band and
 // jog it sideways where two edges meet. Collapsing near-collinear samples also
 // snaps consecutive edges back onto their shared station point.
 function simplify(points: number[], epsilon: number) {
@@ -309,13 +309,6 @@ function graphCentre(slug: string) {
   }
 }
 
-function dominantColor(lines: CityMap['lines']) {
-  const ranked = Object.values(lines)
-    .filter((line) => line.status === 'operational')
-    .sort((a, b) => b.stations - a.stations)
-  return ranked[0]?.color ?? '#888888'
-}
-
 // The document accent has to survive on a near-black base, so it is the most
 // vivid operational line rather than the one with the most stations.
 function vividColor(lines: CityMap['lines']) {
@@ -343,41 +336,24 @@ export function buildStamp(slug: string): StampArt {
   const map = buildCity(slug)
   const bounds = frameBounds(map, OCTILINEAR, BAND_WIDTH)
 
-  const paper = { width: Math.round(PAPER_LONG / PAPER_RATIO), height: PAPER_LONG }
   const printed = {
-    x: PAPER_MARGIN,
-    y: PAPER_MARGIN,
-    width: paper.width - PAPER_MARGIN * 2,
-    height: paper.height - PAPER_MARGIN * 2,
-  }
-  const panel = {
-    x: printed.x,
-    y: printed.y + ZONE_HEADER,
-    width: printed.width,
-    height: ZONE_PANEL,
-  }
-  const sigilRow = panel.y + panel.height
-  const codeRow = sigilRow + ZONE_SIGIL
-  const titleRow = codeRow + ZONE_CODE
-
-  const zone = {
-    x: panel.x + DIAGRAM_MARGIN_X,
-    y: panel.y + DIAGRAM_INSET_TOP,
-    width: panel.width - DIAGRAM_MARGIN_X * 2,
-    height: panel.height - DIAGRAM_INSET_TOP - DIAGRAM_INSET_BOTTOM,
+    x: STAMP.x + PAPER_MARGIN,
+    y: STAMP.y + PAPER_MARGIN,
+    width: STAMP.width - PAPER_MARGIN * 2,
+    height: STAMP.height - PAPER_MARGIN * 2,
   }
 
-  // Deliberately under-fills the zone so there is slack to push the diagram
-  // off-axis; a diagram that exactly fits its box can only ever sit centred.
-  const scale = Math.min(zone.width / bounds.width, zone.height / bounds.height) * DIAGRAM_FILL
-  const tx = zone.x + (zone.width - bounds.width * scale) * DIAGRAM_BIAS_X - bounds.x * scale
-  const ty = zone.y + (zone.height - bounds.height * scale) * DIAGRAM_BIAS_Y - bounds.y * scale
+  const scale = DIAGRAM.width / bounds.width
+  const tx = DIAGRAM.x - bounds.x * scale
+  const ty = DIAGRAM.y - bounds.y * scale
 
+  // Labels are placed in the whole field, not inside a panel, because the
+  // network deliberately runs off the paper and its names have to follow it.
   const labelViewBox = [
-    (panel.x + 8 - tx) / scale,
-    (panel.y + 8 - ty) / scale,
-    (panel.width - 16) / scale,
-    (panel.height - 16) / scale,
+    (24 - tx) / scale,
+    (24 - ty) / scale,
+    (FIELD.width - 48) / scale,
+    (FIELD.height - 48) / scale,
   ].join(' ')
 
   const type = { fontSize: LABEL_SIZE / scale, offset: (LABEL_SIZE + RING_RADIUS) / scale }
@@ -399,7 +375,6 @@ export function buildStamp(slug: string): StampArt {
   const placed = [...firstPass.placed, ...retry.placed]
   if (retry.dropped > 0) console.info(`[stamp] ${slug}: ${retry.dropped} label(s) had no free slot`)
 
-  const dominant = dominantColor(map.lines)
   const bands = map.ribbons.map((ribbon) => ({
     d: toPath(simplify(ribbon.frames[OCTILINEAR], SIMPLIFY_EPSILON)),
     color: ribbon.color,
@@ -414,41 +389,24 @@ export function buildStamp(slug: string): StampArt {
     city.name.slice(0, 3).toUpperCase(),
     city.network.replace(/[^A-Za-z]/g, '').toUpperCase(),
     `${map.stations.length}S`,
-    `${Object.values(map.lines).filter((line) => line.status === 'operational').length}L`,
     ISSUED,
-    `${centre.lat.degrees}${centre.lat.hemisphere}${centre.lat.minutes}`,
-    `${centre.lon.degrees}${centre.lon.hemisphere}${centre.lon.minutes}`,
   ]
     .join('<')
-    .padEnd(44, '<')
-    .slice(0, 44)
+    .padEnd(34, '<')
+    .slice(0, 34)
 
   return {
     slug,
     name: city.name,
     network: city.network,
-    // Four values: a mid-dark field, a bright paper margin, a near-black printed
-    // base, and the vivid line colour as the document accent.
-    ground: `color-mix(in oklab, ${dominant} 20%, #131018)`,
-    base: `color-mix(in oklab, ${dominant} 10%, #08070c)`,
-    accent: vividColor(map.lines),
-    contourTones: [
-      `color-mix(in oklab, ${dominant} 18%, #0d0c12)`,
-      `color-mix(in oklab, ${dominant} 26%, #100e15)`,
-    ],
-    paper,
-    field: {
-      width: paper.width + GUTTER_LEFT + GUTTER_RIGHT,
-      height: paper.height + GUTTER_Y * 2,
-      x: GUTTER_LEFT,
-      y: GUTTER_Y,
-    },
+    field: { x: 0, y: 0, ...FIELD },
+    stamp: STAMP,
     printed,
-    panel,
-    sigilRow,
-    codeRow,
-    titleRow,
-    perforation: perforation(paper.width, paper.height, PERF_RADIUS, PERF_PITCH),
+    ground: SERIES_FIELD,
+    base: SERIES_BASE,
+    accent: vividColor(map.lines),
+    contourTones: ['#151320', '#1d1a2b'],
+    perforation: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH),
     diagramTransform: `translate(${fixed(tx)} ${fixed(ty)}) scale(${scale.toFixed(4)})`,
     // One concatenated path so each topographic layer costs a single node
     // instead of one per edge.
@@ -458,7 +416,11 @@ export function buildStamp(slug: string): StampArt {
       tone: i % 2,
     })),
     octagram: octagram(OCTAGRAM_RADIUS),
-    octagon: octagon(OCTAGON_RADIUS),
+    cancel: {
+      ...CANCEL,
+      arc: `M${CANCEL.x - CANCEL.inner + 14} ${CANCEL.y}A${CANCEL.inner - 14} ${CANCEL.inner - 14} 0 0 1 ${CANCEL.x + CANCEL.inner - 14} ${CANCEL.y}`,
+      killers: killerBars(CANCEL.x, CANCEL.y, FIELD.width + 40),
+    },
     bands,
     // ponytail: intermediate stops carry no glyph at stamp scale. Station
     // spacing is 1.7x band width here, so any per-stop mark reads as a dash
@@ -471,10 +433,11 @@ export function buildStamp(slug: string): StampArt {
         y: station.frames[OCTILINEAR][1],
       })),
     labels: placed,
-    // ponytail: band width is paper-space, divided back out of the schematic
+    // ponytail: band width is field-space, divided back out of the schematic
     // scale. Stays under layouts.ts BAND_GAP for Bengaluru because no two lines
     // share track there; Mumbai's shared corridors need the gap raised first.
     bandWidth: BAND_WIDTH / scale,
+    casingWidth: (BAND_WIDTH + CASING_EXTRA) / scale,
     labelSize: LABEL_SIZE / scale,
     ringRadius: RING_RADIUS / scale,
     dotRadius: DOT_RADIUS / scale,
