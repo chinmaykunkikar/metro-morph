@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
 import Stamp from '../../components/Stamp.astro'
-import { buildStamp, VARIANTS } from '../../lib/stamp'
+import { buildStamp } from '../../lib/stamp'
 import { CITIES } from '../../lib/cities'
 
 export function getStaticPaths() {
@@ -14,7 +14,7 @@ const art = buildStamp(city.slug)
 
 <Base title={`${city.name} — commemorative`}>
   <main class="stamp-page" style={`--ground:${art.ground}`}>
-    {VARIANTS.map((variant) => <Stamp city={city.slug} variant={variant} />)}
+    <Stamp city={city.slug} />
   </main>
 </Base>
 

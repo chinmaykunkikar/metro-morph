@@ -23,6 +23,7 @@ precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uFilm;
 uniform sampler2D uRelief;
+uniform sampler2D uLines;
 uniform vec2 uTilt;
 uniform vec2 uTexel;
 uniform float uAspect;
@@ -49,10 +50,11 @@ void main() {
   float hy = height(flipped + vec2(0.0, uTexel.y)) - height(flipped - vec2(0.0, uTexel.y));
   vec3 normal = normalize(vec3(-hx * uReliefGain, -hy * uReliefGain, 1.0));
 
-  // Hairline isolines cut straight out of the smooth height, so the light lands
-  // on thin contour lines instead of broad terraces.
-  float band = fract(h * 31.0);
-  float line = smoothstep(0.42, 0.5, band) - smoothstep(0.5, 0.58, band);
+  // The rings are rasterised from the same geometry the SVG draws, so the light
+  // lands on the lines that are actually there. Deriving them in the shader from
+  // fract() of the height field reconstructed them at the height map's
+  // resolution, and bilinear upscaling turned every facet edge into a staircase.
+  float line = texture2D(uLines, flipped).r;
 
   vec3 light = normalize(vec3(uTilt.x, -uTilt.y, 1.25));
   vec3 halfway = normalize(light + vec3(0.0, 0.0, 1.0));
@@ -60,7 +62,7 @@ void main() {
 
   // The pointer lights a spot, not the sheet. Moving it slides a small
   // highlight across the relief and leaves the rest of the stamp alone.
-  float spot = falloff(centred - vec2(uTilt.x * 0.5 * uAspect, uTilt.y * 0.5), 0.30);
+  float spot = falloff(centred - vec2(uTilt.x * 0.5 * uAspect, uTilt.y * 0.5), 0.17);
 
   // A patch of oil film that stays where it is, the way the bloom sits in one
   // corner of a real foil. Independent of the pointer.
@@ -69,10 +71,10 @@ void main() {
   vec3 film = texture2D(uFilm, clamp(flipped + uTilt * 0.02, 0.002, 0.998)).rgb;
 
   float phase = h * 1.1 + dot(centred, uTilt) * 0.5;
-  vec3 sheen = mix(vec3(1.0), spectrum(fract(phase)), 0.4);
+  vec3 sheen = mix(vec3(1.0), spectrum(fract(phase)), 0.18);
 
-  vec3 lit = sheen * spec * line * spot * 1.35
-           + sheen * line * 0.02
+  vec3 lit = sheen * spec * line * spot * 1.6
+           + sheen * line * 0.015
            + film * bloom * 0.42;
 
   float edge = smoothstep(0.0, 0.02, vUv.x) * smoothstep(1.0, 0.98, vUv.x)
@@ -85,14 +87,16 @@ void main() {
 type Spec = {
   path: string
   widths: number[]
+  hairline: number
   tx: number
   ty: number
   scale: number
   stamp: { x: number; y: number; width: number; height: number }
 }
 
-const RELIEF_WIDTH = 512
-const RELIEF_SMOOTH = 7
+const HEIGHT_WIDTH = 512
+const LINE_WIDTH = 1024
+const HEIGHT_SMOOTH = 7
 const RELIEF_GAIN = 7
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -118,47 +122,64 @@ function program(gl: WebGLRenderingContext) {
   return handle
 }
 
-// Rasterises the contour stack into a height field. Widest stroke first and
-// darkest, so each successive terrace sits a step higher and the gradient peaks
-// along every contour edge, which is where the light needs to catch.
-function reliefMap(spec: Spec) {
-  const canvas = document.createElement('canvas')
-  canvas.width = RELIEF_WIDTH
-  canvas.height = Math.round((RELIEF_WIDTH * spec.stamp.height) / spec.stamp.width)
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return null
+// Two rasters off one geometry. The height field is deliberately low frequency
+// and smoothed, because it only supplies the surface normal that aims the
+// specular. The ring mask is high resolution and sharp, because it decides
+// exactly where the light lands, and it has to match the vector rings the SVG
+// draws or the two read as different features.
+function surface(spec: Spec) {
+  const aspect = spec.stamp.height / spec.stamp.width
 
-  const unit = RELIEF_WIDTH / spec.stamp.width
-  ctx.fillStyle = '#000000'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.setTransform(unit, 0, 0, unit, -spec.stamp.x * unit, -spec.stamp.y * unit)
-  ctx.transform(spec.scale, 0, 0, spec.scale, spec.tx, spec.ty)
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
+  const frame = (width: number) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = Math.round(width * aspect)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    const unit = width / spec.stamp.width
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.setTransform(unit, 0, 0, unit, -spec.stamp.x * unit, -spec.stamp.y * unit)
+    ctx.transform(spec.scale, 0, 0, spec.scale, spec.tx, spec.ty)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'miter'
+    return { canvas, ctx }
+  }
+
+  const terraces = frame(HEIGHT_WIDTH)
+  const rings = frame(LINE_WIDTH)
+  if (!terraces || !rings) return null
 
   const path = new Path2D(spec.path)
   spec.widths.forEach((width, index) => {
     const step = Math.round((index / Math.max(spec.widths.length - 1, 1)) * 255)
-    ctx.strokeStyle = `rgb(${step},${step},${step})`
-    ctx.lineWidth = width / spec.scale
-    ctx.stroke(path)
+    terraces.ctx.strokeStyle = `rgb(${step},${step},${step})`
+    terraces.ctx.lineWidth = width / spec.scale
+    terraces.ctx.stroke(path)
+
+    rings.ctx.strokeStyle = '#ffffff'
+    rings.ctx.lineWidth = width / spec.scale
+    rings.ctx.stroke(path)
+    rings.ctx.strokeStyle = '#000000'
+    rings.ctx.lineWidth = Math.max(1, width - spec.hairline) / spec.scale
+    rings.ctx.stroke(path)
   })
 
-  // Smoothed by downscaling and scaling back up on bilinear filtering, rather
-  // than ctx.filter, which Safari only got in 18 and silently ignores before
-  // that. A silently-ignored blur puts the terraces straight back.
+  // Smoothed by downscale and bilinear upscale rather than ctx.filter, which
+  // Safari only got in 18 and silently ignores before that. A silently-ignored
+  // blur would put the terraces straight back.
   const small = document.createElement('canvas')
-  small.width = Math.max(2, Math.round(canvas.width / RELIEF_SMOOTH))
-  small.height = Math.max(2, Math.round(canvas.height / RELIEF_SMOOTH))
+  small.width = Math.max(2, Math.round(terraces.canvas.width / HEIGHT_SMOOTH))
+  small.height = Math.max(2, Math.round(terraces.canvas.height / HEIGHT_SMOOTH))
   const down = small.getContext('2d')
   const smooth = document.createElement('canvas')
-  smooth.width = canvas.width
-  smooth.height = canvas.height
+  smooth.width = terraces.canvas.width
+  smooth.height = terraces.canvas.height
   const up = smooth.getContext('2d')
-  if (!down || !up) return canvas
-  down.drawImage(canvas, 0, 0, small.width, small.height)
+  if (!down || !up) return { height: terraces.canvas, lines: rings.canvas }
+  down.drawImage(terraces.canvas, 0, 0, small.width, small.height)
   up.drawImage(small, 0, 0, smooth.width, smooth.height)
-  return smooth
+  return { height: smooth, lines: rings.canvas }
 }
 
 function upload(gl: WebGLRenderingContext, unit: number, source: TexImageSource) {
@@ -187,15 +208,15 @@ export function mountFoil(host: HTMLElement) {
   if (!gl) return
 
   let handle: WebGLProgram
-  let relief: HTMLCanvasElement | null
+  let maps: { height: HTMLCanvasElement; lines: HTMLCanvasElement } | null
   try {
     handle = program(gl)
-    relief = reliefMap(JSON.parse(payload.textContent) as Spec)
+    maps = surface(JSON.parse(payload.textContent) as Spec)
   } catch (error) {
     console.error('Foil layer failed to build:', error)
     return
   }
-  if (!relief) return
+  if (!maps) return
   gl.useProgram(handle)
 
   const buffer = gl.createBuffer()
@@ -205,9 +226,11 @@ export function mountFoil(host: HTMLElement) {
   gl.enableVertexAttribArray(position)
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-  upload(gl, 1, relief)
+  upload(gl, 1, maps.height)
   gl.uniform1i(gl.getUniformLocation(handle, 'uRelief'), 1)
-  gl.uniform2f(gl.getUniformLocation(handle, 'uTexel'), 1 / relief.width, 1 / relief.height)
+  upload(gl, 2, maps.lines)
+  gl.uniform1i(gl.getUniformLocation(handle, 'uLines'), 2)
+  gl.uniform2f(gl.getUniformLocation(handle, 'uTexel'), 1 / maps.height.width, 1 / maps.height.height)
   gl.uniform1f(gl.getUniformLocation(handle, 'uReliefGain'), RELIEF_GAIN)
 
   const tiltUniform = gl.getUniformLocation(handle, 'uTilt')

@@ -15,6 +15,7 @@ const uid = `${art.slug}-${variant}`
 const foilSpec = JSON.stringify({
   path: art.networkPath,
   widths: art.contours.map((contour) => contour.width),
+  hairline: art.hairline,
   tx: art.diagram.tx,
   ty: art.diagram.ty,
   scale: art.diagram.scale,
