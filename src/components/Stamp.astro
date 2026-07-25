@@ -1,0 +1,196 @@
+---
+import { buildStamp } from '../lib/stamp'
+import { LINE_HEIGHT } from '../lib/labels'
+
+type Props = {
+  city: string
+}
+
+const { city } = Astro.props
+const art = buildStamp(city)
+const { paper, field } = art
+---
+
+<svg
+  class="stamp-poster"
+  viewBox={`0 0 ${field.width} ${field.height}`}
+  style={`--ground:${art.ground}`}
+  role="img"
+  aria-label={`${art.name} ${art.network} schematic, commemorative stamp`}
+>
+  <rect class="stamp-ground" x="0" y="0" width={field.width} height={field.height} />
+
+  <g class="stamp-field-type">
+    <text class="stamp-title" x="64" y="92">{art.name.toUpperCase()}</text>
+    <text class="stamp-meta" x={field.width - 64} y="92" text-anchor="end">{art.coordinates}</text>
+    <text class="stamp-meta" x="64" y={field.height - 56}>INDIAN METRO SCHEMATICS · SERIES I</text>
+    <text class="stamp-meta" x={field.width - 64} y={field.height - 56} text-anchor="end">
+      {art.stationCount} STATIONS · {art.lineCount} LINES
+    </text>
+    <text class="stamp-flank" transform={`translate(118 ${field.height / 2}) rotate(-90)`} text-anchor="middle">
+      GEOGRAPHY SNAPS INTO DESIGN
+    </text>
+    <text
+      class="stamp-flank"
+      transform={`translate(${field.width - 118} ${field.height / 2}) rotate(90)`}
+      text-anchor="middle"
+    >
+      OCTILINEAR · 45° ONLY
+    </text>
+  </g>
+
+  <g transform={`translate(${field.x} ${field.y})`}>
+    <path class="stamp-paper" d={art.perforation} />
+
+    <g transform={art.transform}>
+      {
+        art.bands.map((band) => (
+          <path
+            class="stamp-band"
+            d={band.d}
+            stroke={band.color}
+            stroke-width={art.bandWidth}
+            data-status={band.status}
+          />
+        ))
+      }
+
+      {
+        art.stations.map((station) => (
+          <circle
+            class="stamp-station"
+            cx={station.x}
+            cy={station.y}
+            r={station.kind === 'interchange' ? art.ringRadius : art.dotRadius}
+            stroke-width={art.glyphStroke * 1.4}
+          />
+        ))
+      }
+
+      {
+        art.labels.map((label) => (
+          <text
+            class="stamp-label"
+            x={label.x}
+            y={label.y}
+            text-anchor={label.anchor}
+            font-size={art.labelSize}
+            stroke-width={art.labelSize * 0.34}
+          >
+            {
+              label.lines.map((line, index) => (
+                <tspan x={label.x} dy={index === 0 ? 0 : art.labelSize * LINE_HEIGHT}>
+                  {line.toUpperCase()}
+                </tspan>
+              ))
+            }
+          </text>
+        ))
+      }
+    </g>
+
+    <text class="stamp-country" x={paper.width - 78} y="146" text-anchor="end">भारत</text>
+    <text class="stamp-country stamp-latin" x={paper.width - 78} y="194" text-anchor="end">INDIA</text>
+    <text class="stamp-caption" x="78" y={paper.height - 34}>
+      {art.network.toUpperCase()} · {art.issued}
+    </text>
+    <text class="stamp-value" x={paper.width - 78} y={paper.height - 30} text-anchor="end">
+      {art.denomination}
+    </text>
+  </g>
+</svg>
+
+<style>
+  .stamp-poster {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .stamp-ground {
+    fill: var(--ground);
+  }
+
+  .stamp-paper {
+    fill: var(--color-stamp-paper);
+  }
+
+  .stamp-band {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: miter;
+  }
+
+  .stamp-band[data-status='construction'] {
+    stroke-dasharray: 26 18;
+    opacity: 0.45;
+  }
+
+  .stamp-station {
+    fill: var(--color-stamp-paper);
+    stroke: var(--color-stamp-ink);
+  }
+
+  .stamp-label {
+    fill: var(--color-stamp-ink);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    paint-order: stroke;
+    stroke: var(--color-stamp-paper);
+    stroke-linejoin: round;
+  }
+
+  .stamp-country,
+  .stamp-caption,
+  .stamp-value {
+    fill: var(--color-stamp-ink);
+  }
+
+  .stamp-country {
+    font-family: var(--font-devanagari);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .stamp-latin {
+    font-family: var(--font-display);
+    letter-spacing: 0.22em;
+  }
+
+  .stamp-caption {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .stamp-value {
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .stamp-field-type text {
+    fill: var(--color-stamp-type);
+  }
+
+  .stamp-title {
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .stamp-meta {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    opacity: 0.66;
+  }
+
+  .stamp-flank {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.36em;
+    opacity: 0.62;
+  }
+</style>

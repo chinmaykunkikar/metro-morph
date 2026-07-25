@@ -9,7 +9,12 @@
   --color-rule: #dcd8cd;
   --color-marker: #ffffff;
 
+  --color-stamp-paper: #f2ebdc;
+  --color-stamp-ink: #1a1712;
+  --color-stamp-type: #f0e7d6;
+
   --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", sans-serif;
 
   --text-display: clamp(2.75rem, 9vw, 7rem);
   --text-display--line-height: 0.88;

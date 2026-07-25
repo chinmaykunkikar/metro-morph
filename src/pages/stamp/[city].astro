@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro'
+import Stamp from '../../components/Stamp.astro'
+import { buildStamp } from '../../lib/stamp'
+import { CITIES } from '../../lib/cities'
+
+export function getStaticPaths() {
+  return CITIES.map((city) => ({ params: { city: city.slug }, props: { city } }))
+}
+
+const { city } = Astro.props
+const art = buildStamp(city.slug)
+---
+
+<Base title={`${city.name} — commemorative`}>
+  <main class="stamp-page" style={`--ground:${art.ground}`}>
+    <Stamp city={city.slug} />
+  </main>
+</Base>
+
+<style>
+  .stamp-page {
+    display: grid;
+    min-height: 100svh;
+    place-items: center;
+    background: var(--ground);
+  }
+
+  .stamp-page :global(.stamp-poster) {
+    max-height: 100svh;
+    width: auto;
+    max-width: 100%;
+  }
+</style>

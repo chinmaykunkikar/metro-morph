@@ -41,7 +41,7 @@ const geoFiles = import.meta.glob<{ features: Feature[] }>('../../data/out/*-war
 const layoutFiles = import.meta.glob<{ features: Feature[] }>('../../data/out/*-layout.json', { eager: true })
 const lineFiles = import.meta.glob<Record<string, any>>('../../data/out/*-lines.json', { eager: true })
 
-function pick<T>(files: Record<string, T>, suffix: string): T {
+export function pick<T>(files: Record<string, T>, suffix: string): T {
   const hit = Object.entries(files).find(([path]) => path.endsWith(suffix))
   if (!hit) throw new Error(`missing data file *${suffix}; run "make CITY=<city>" in the pipeline first`)
   const module = hit[1] as T & { default?: T }

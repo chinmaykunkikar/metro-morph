@@ -1,6 +1,8 @@
 ---
 import { buildCity } from '../lib/layouts'
-import { placeLabels } from '../lib/labels'
+import { placeLabels, LINE_HEIGHT } from '../lib/labels'
+
+const LABEL_FONT = 10.5
 
 type Props = {
   city: string
@@ -73,7 +75,11 @@ const payload = interactive
       <g class="metro-labels" style={`opacity:${index === frame ? 1 : 0}`}>
         {set.placed.map((label) => (
           <text x={label.x} y={label.y} text-anchor={label.anchor}>
-            {label.text}
+            {label.lines.map((line, i) => (
+              <tspan x={label.x} dy={i === 0 ? 0 : LABEL_FONT * LINE_HEIGHT}>
+                {line}
+              </tspan>
+            ))}
           </text>
         ))}
       </g>
