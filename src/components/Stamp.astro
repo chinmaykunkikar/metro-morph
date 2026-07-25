@@ -66,6 +66,11 @@ const sigils = [
       <line x1="0" y1="0" x2="0" y2="6" stroke="#e8e6e0" stroke-width="1.1" />
     </pattern>
 
+    <!-- Normalised to the element box so the HTML canvas can reference it. -->
+    <clipPath id={`teeth-${uid}`} clipPathUnits="objectBoundingBox">
+      <path d={art.perforationUnit} />
+    </clipPath>
+
     <clipPath id={`paper-${uid}`}>
       <path d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
     </clipPath>
@@ -260,7 +265,12 @@ const sigils = [
   </g>
 </svg>
 
-  <canvas class="stamp-foil" data-foil-canvas aria-hidden="true"></canvas>
+  <canvas
+    class="stamp-foil"
+    data-foil-canvas
+    aria-hidden="true"
+    style={`clip-path:url(#teeth-${uid})`}
+  ></canvas>
   <script type="application/json" data-foil-spec set:html={foilSpec} />
 </div>
 

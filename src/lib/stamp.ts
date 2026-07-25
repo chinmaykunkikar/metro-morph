@@ -75,6 +75,7 @@ export type StampArt = {
   microtext: string
   serial: string
   perforation: string
+  perforationUnit: string
   diagramTransform: string
   diagram: { tx: number; ty: number; scale: number }
   networkPath: string
@@ -124,12 +125,26 @@ function wobbler() {
   }
 }
 
-export function perforation(width: number, height: number, radius: number, pitch: number) {
+// `unit` emits the same tooth pattern normalised to a 0..1 box, for use as an
+// objectBoundingBox clipPath. The foil canvas is a rectangle over a scalloped
+// silhouette, so without it the layer leaks light between the teeth.
+export function perforation(
+  width: number,
+  height: number,
+  radius: number,
+  pitch: number,
+  unit = false,
+) {
   const across = bites(width, pitch)
   const down = bites(height, pitch)
   const wobble = wobbler()
+  const sx = unit ? 1 / width : 1
+  const sy = unit ? 1 / height : 1
+  const digits = unit ? 5 : 1
+  const nx = (value: number) => (value * sx).toFixed(digits)
+  const ny = (value: number) => (value * sy).toFixed(digits)
   const arc = (r: number, x: number, y: number) =>
-    `A${fixed(r)} ${fixed(r)} 0 0 0 ${fixed(x)} ${fixed(y)}`
+    `A${(r * sx).toFixed(digits)} ${(r * sy).toFixed(digits)} 0 0 0 ${nx(x)} ${ny(y)}`
 
   const tooth = (centre: number) => ({
     at: centre + wobble(PERF_JITTER),
@@ -140,24 +155,62 @@ export function perforation(width: number, height: number, radius: number, pitch
   let d = 'M0 0'
   for (const centre of across) {
     const { at, r, off } = tooth(centre)
-    d += `L${fixed(at - r)} ${fixed(off)}${arc(r, at + r, off)}`
+    d += `L${nx(at - r)} ${ny(off)}${arc(r, at + r, off)}`
   }
-  d += `L${width} 0`
+  d += `L${nx(width)} 0`
   for (const centre of down) {
     const { at, r, off } = tooth(centre)
-    d += `L${fixed(width + off)} ${fixed(at - r)}${arc(r, width + off, at + r)}`
+    d += `L${nx(width + off)} ${ny(at - r)}${arc(r, width + off, at + r)}`
   }
-  d += `L${width} ${height}`
+  d += `L${nx(width)} ${ny(height)}`
   for (const centre of [...across].reverse()) {
     const { at, r, off } = tooth(centre)
-    d += `L${fixed(at + r)} ${fixed(height + off)}${arc(r, at - r, height + off)}`
+    d += `L${nx(at + r)} ${ny(height + off)}${arc(r, at - r, height + off)}`
   }
-  d += `L0 ${height}`
+  d += `L0 ${ny(height)}`
   for (const centre of [...down].reverse()) {
     const { at, r, off } = tooth(centre)
-    d += `L${fixed(off)} ${fixed(at + r)}${arc(r, off, at - r)}`
+    d += `L${nx(off)} ${ny(at + r)}${arc(r, off, at - r)}`
   }
   return `${d}Z`
+}
+
+function flip(run: number[]) {
+  const out: number[] = []
+  for (let i = run.length - 2; i >= 0; i -= 2) out.push(run[i], run[i + 1])
+  return out
+}
+
+// The pipeline emits one polyline per edge. Stroked separately at contour width
+// their round caps overlap at every junction, and the union outline picks up a
+// notch there, which is what makes the hairline rings look jagged. Joining them
+// into continuous runs per line gives real linejoins and a clean offset.
+function chain(runs: number[][]) {
+  const pending = runs.map((run) => run.slice())
+  const joinedRuns: number[][] = []
+  const at = (run: number[], head: boolean) =>
+    head ? `${Math.round(run[0])}:${Math.round(run[1])}` : `${Math.round(run[run.length - 2])}:${Math.round(run[run.length - 1])}`
+
+  while (pending.length > 0) {
+    let run = pending.pop()!
+    let extended = true
+    while (extended) {
+      extended = false
+      for (let i = 0; i < pending.length; i += 1) {
+        const other = pending[i]
+        if (at(run, false) === at(other, true)) run = [...run, ...other.slice(2)]
+        else if (at(run, false) === at(other, false)) run = [...run, ...flip(other).slice(2)]
+        else if (at(run, true) === at(other, false)) run = [...other, ...run.slice(2)]
+        else if (at(run, true) === at(other, true)) run = [...flip(other), ...run.slice(2)]
+        else continue
+        pending.splice(i, 1)
+        extended = true
+        break
+      }
+    }
+    joinedRuns.push(run)
+  }
+  return joinedRuns
 }
 
 // An {8/3} star polygon: every vertex reachable by stepping three around an
@@ -392,12 +445,21 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
   const placed = [...firstPass.placed, ...retry.placed]
   if (retry.dropped > 0) console.info(`[stamp] ${slug}: ${retry.dropped} label(s) had no free slot`)
 
-  const bands = map.ribbons.map((ribbon) => ({
-    d: toPath(simplify(ribbon.frames[OCTILINEAR], SIMPLIFY_EPSILON)),
-    color: ribbon.color,
-    status: ribbon.status,
-    ...plateShift(ribbon.color),
-  }))
+  const grouped = new Map<string, { color: string; status: string; runs: number[][] }>()
+  for (const ribbon of map.ribbons) {
+    const key = `${ribbon.line}|${ribbon.color}|${ribbon.status}`
+    const entry = grouped.get(key) ?? { color: ribbon.color, status: ribbon.status, runs: [] }
+    entry.runs.push(simplify(ribbon.frames[OCTILINEAR], SIMPLIFY_EPSILON))
+    grouped.set(key, entry)
+  }
+  const bands = [...grouped.values()].flatMap((entry) =>
+    chain(entry.runs).map((run) => ({
+      d: toPath(run),
+      color: entry.color,
+      status: entry.status,
+      ...plateShift(entry.color),
+    })),
+  )
 
   const centre = graphCentre(slug)
   const coordinates = `${centre.lat.degrees}°${String(centre.lat.minutes).padStart(2, '0')}′${centre.lat.hemisphere} · ${centre.lon.degrees}°${String(centre.lon.minutes).padStart(2, '0')}′${centre.lon.hemisphere}`
@@ -429,6 +491,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     microtext: `${machineLine.replace(/<+$/, '')} `.repeat(Math.ceil(MICROTEXT_LENGTH / 24)),
     serial: `${city.name.slice(0, 3).toUpperCase()} · 0001 · ${ISSUED}`,
     perforation: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH),
+    perforationUnit: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH, true),
     diagramTransform: `translate(${fixed(tx)} ${fixed(ty)}) scale(${scale.toFixed(4)})`,
     diagram: { tx, ty, scale },
     // One concatenated path so each topographic layer costs a single node
