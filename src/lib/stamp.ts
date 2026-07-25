@@ -4,13 +4,14 @@ import { CITIES } from './cities'
 
 const OCTILINEAR = GRIDS.indexOf('octilinear') + 1
 
-export const VARIANTS = ['named', 'unnamed', 'mono'] as const
+export const VARIANTS = ['named', 'unnamed', 'mono', 'tempered'] as const
 export type Variant = (typeof VARIANTS)[number]
 
 export const PLATE: Record<Variant, string> = {
   named: 'PLATE A · NAMED',
   unnamed: 'PLATE B · UNNAMED',
   mono: 'PLATE C · MONOCHROME',
+  tempered: 'PLATE D · TEMPERED',
 }
 
 const FIELD = { width: 2000, height: 1250 }
@@ -124,6 +125,7 @@ export type StampArt = {
   perforationUnit: string
   diagramTransform: string
   diagram: { tx: number; ty: number; scale: number }
+  sweep: { x1: number; y1: number; x2: number; y2: number }
   networkPath: string
   contours: { width: number; tone: number }[]
   hairline: number
@@ -227,11 +229,30 @@ export function perforation(
   return `${d}Z`
 }
 
-// Pulls chroma out of a colour while holding its lightness and hue, by scaling the
-// two OKLab opponent axes. Done here rather than by editing the hexes in the
-// pipeline: those are the real operator colours and the data should keep saying so.
-// What is muted is the printing, which is also true of the thing being imitated.
+// Ink is worked in OKLab rather than by editing the hexes in the pipeline: those
+// are the real operator colours and the data should keep saying so. What is muted
+// is the printing, which is also true of the thing being imitated.
 const INK_CHROMA = 0.75
+
+// Loudness on near-black paper is a lightness effect, not a chroma one, which is
+// why taking a quarter of the chroma out did not settle the plate: holding L is
+// the whole point of the desaturation, so a bright ink just went chalky at the
+// same brightness.
+//
+// Measured on the raw inks, Mumbai spans L 0.383 for the Harbour Line, which is
+// 1.9:1 against the panel and drowning in it, to 0.875 for Nerul-Uran, which is
+// 13.5:1 and shouting — a 0.49 spread with no hierarchy behind it, and the loudest
+// ink on the sheet belongs to a four-station branch. A band compresses every ink
+// into one narrow range instead, keeping their order so the real relationship
+// survives as a trace. Hue is untouched either way.
+const TREATMENT: Record<Variant, { chroma: number; band?: [number, number] }> = {
+  named: { chroma: INK_CHROMA },
+  unnamed: { chroma: INK_CHROMA },
+  mono: { chroma: INK_CHROMA },
+  tempered: { chroma: 0.45, band: [0.5, 0.62] },
+}
+
+type Oklab = { L: number; a: number; b: number }
 
 function toLinear(channel: number) {
   return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)
@@ -242,9 +263,9 @@ function toGamma(channel: number) {
   return bounded <= 0.0031308 ? 12.92 * bounded : 1.055 * Math.pow(bounded, 1 / 2.4) - 0.055
 }
 
-function desaturate(hex: string, factor: number) {
+function toOklab(hex: string): Oklab | null {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!match) return hex
+  if (!match) return null
   const value = parseInt(match[1], 16)
   const r = toLinear(((value >> 16) & 255) / 255)
   const g = toLinear(((value >> 8) & 255) / 255)
@@ -254,13 +275,17 @@ function desaturate(hex: string, factor: number) {
   const medium = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const short = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
 
-  const lightness = 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short
-  const green = (1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short) * factor
-  const blue = (0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short) * factor
+  return {
+    L: 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short,
+    a: 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short,
+    b: 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short,
+  }
+}
 
-  const l = (lightness + 0.3963377774 * green + 0.2158037573 * blue) ** 3
-  const m = (lightness - 0.1055613458 * green - 0.0638541728 * blue) ** 3
-  const s = (lightness - 0.0894841775 * green - 1.291485548 * blue) ** 3
+function fromOklab({ L, a, b }: Oklab) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
 
   const out = [
     toGamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
@@ -268,6 +293,45 @@ function desaturate(hex: string, factor: number) {
     toGamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
   ]
   return `#${out.map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`
+}
+
+// One press for the whole plate: every ink the city uses goes through the same
+// transform, so the lookup is built once and the bands, the legend swatches and the
+// accent all read from it rather than each converting their own hex.
+//
+// The band is normalised against the operational lines only, and per city, so each
+// plate levels itself. A line under construction is remapped by the same ramp and
+// clamped to its ends instead of widening it: on Mumbai, one dashed future line
+// would otherwise set the range every operating line is compressed against.
+function inkPlate(map: CityMap, variant: Variant) {
+  const { chroma, band } = TREATMENT[variant]
+  const inks = [
+    ...new Set([...Object.values(map.lines).map((line) => line.color), ...map.ribbons.map((ribbon) => ribbon.color)]),
+  ]
+  const lab = new Map<string, Oklab>()
+  for (const hex of inks) {
+    const value = toOklab(hex)
+    if (value) lab.set(hex, value)
+  }
+
+  const operational = Object.values(map.lines)
+    .filter((line) => line.status === 'operational')
+    .map((line) => lab.get(line.color)?.L)
+    .filter((value): value is number => value !== undefined)
+  const low = Math.min(...operational)
+  const high = Math.max(...operational)
+
+  const plate = new Map<string, string>()
+  for (const [hex, { L, a, b }] of lab) {
+    const muted = { a: a * chroma, b: b * chroma }
+    if (!band || operational.length === 0) {
+      plate.set(hex, fromOklab({ L, ...muted }))
+      continue
+    }
+    const t = high === low ? 0.5 : Math.min(1, Math.max(0, (L - low) / (high - low)))
+    plate.set(hex, fromOklab({ L: band[0] + t * (band[1] - band[0]), ...muted }))
+  }
+  return (hex: string) => plate.get(hex) ?? hex
 }
 
 function flip(run: number[]) {
@@ -506,6 +570,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
 
   const map = buildCity(slug)
   const bounds = frameBounds(map, OCTILINEAR, BAND_WIDTH)
+  const ink = inkPlate(map, variant)
 
   const printed = {
     x: STAMP.x + PAPER_MARGIN,
@@ -612,7 +677,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
   const bands = [...grouped.values()].flatMap((entry) =>
     chain(entry.runs).map((run) => ({
       d: toPath(run),
-      color: desaturate(entry.color, INK_CHROMA),
+      color: ink(entry.color),
       status: entry.status,
       ...plateShift(entry.color),
     })),
@@ -642,7 +707,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     paperTone: SERIES_PAPER,
     base: SERIES_BASE,
     halo: SERIES_HALO,
-    accent: desaturate(vividColor(map.lines), INK_CHROMA),
+    accent: ink(vividColor(map.lines)),
     // Two tones a hair off the panel, alternating so consecutive rings separate.
     // Kept this close on purpose: the tint should be at the edge of noticing,
     // felt as a surface rather than read as a second set of lines.
@@ -658,6 +723,16 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     perforationUnit: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH, true),
     diagramTransform: `translate(${fixed(tx)} ${fixed(ty)}) scale(${scale.toFixed(4)})`,
     diagram: { tx, ty, scale },
+    // The monochrome plate strokes every band from one film rather than per band,
+    // so the sweep is stated in the schematic's own coordinates across the corner
+    // the network occupies. A per-band gradient would restart on each line, and a
+    // band with no width or no height at all has a degenerate bounding box.
+    sweep: {
+      x1: bounds.x,
+      y1: bounds.y + bounds.height,
+      x2: bounds.x + bounds.width,
+      y2: bounds.y,
+    },
     // One concatenated path so each topographic layer costs a single node
     // instead of one per edge.
     networkPath: bands.map((band) => band.d).join(''),
@@ -700,7 +775,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
       .sort((a, b) => b[1].stations - a[1].stations)
       .map(([name, line]) => ({
         name: name.replace(/\s+line$/i, ''),
-        color: desaturate(line.color, INK_CHROMA),
+        color: ink(line.color),
         stations: line.stations,
         // The swatch already says which colour it is. What a legend is for is
         // where the line runs, which nothing else on the stamp states.

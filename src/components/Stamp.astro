@@ -183,6 +183,24 @@ const mountStyle = [
       <stop offset="1" stop-color="#6d6a74" />
     </linearGradient>
 
+    <!-- The same ink at route weight, and darker: the furniture ramp peaks at
+         L 0.81, which on a band a centimetre long is the white line the plate is
+         trying not to print. Held in the schematic's coordinates so one film
+         crosses the whole network instead of restarting on every line. -->
+    <linearGradient
+      id={`sweep-${uid}`}
+      data-ovi
+      gradientUnits="userSpaceOnUse"
+      x1={art.sweep.x1}
+      y1={art.sweep.y1}
+      x2={art.sweep.x2}
+      y2={art.sweep.y2}
+    >
+      <stop offset="0" stop-color="#4c4a57" />
+      <stop offset="0.45" stop-color="#8e8b93" />
+      <stop offset="1" stop-color="#565462" />
+    </linearGradient>
+
     <pattern id={`latent-${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="6" stroke="#e8e6e0" stroke-width="1.1" />
     </pattern>
@@ -230,7 +248,7 @@ const mountStyle = [
         art.bands.map((band) => (
           <path
             d={band.d}
-            stroke={variant === 'mono' ? 'var(--ink)' : band.color}
+            stroke={variant === 'mono' ? `url(#sweep-${uid})` : band.color}
             stroke-width={art.bandWidth}
             data-status={band.status}
           />
@@ -329,14 +347,19 @@ const mountStyle = [
     {
       legend.map((line, index) => (
         <g transform={`translate(0 ${first + index * block.step})`}>
-          <line
-            class="stamp-swatch"
-            x1={block.left}
-            y1="-4"
-            x2={block.left + 28}
-            y2="-4"
-            stroke={line.color}
-          />
+          {/* One ink on the plate means the swatch keys nothing, and a coloured
+              one would key a colour the map does not print. The indent stays so
+              the table holds the same grid across every plate. */}
+          {variant !== 'mono' && (
+            <line
+              class="stamp-swatch"
+              x1={block.left}
+              y1="-4"
+              x2={block.left + 28}
+              y2="-4"
+              stroke={line.color}
+            />
+          )}
           <text class="stamp-legend" x={block.left + 44} y="0">{line.name.toUpperCase()}</text>
           <text class="stamp-route" x={block.route} y="0">{line.route.toUpperCase()}</text>
           <text class="stamp-count" x={block.right} y="0" text-anchor="end">{line.stations}</text>

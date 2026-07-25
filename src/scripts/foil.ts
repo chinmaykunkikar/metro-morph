@@ -103,9 +103,43 @@ const LINE_WIDTH = 1024
 const HEIGHT_SMOOTH = 7
 const RELIEF_GAIN = 7
 const TILT_DEGREES = 4
+// Far less spectrum than the shader takes. There it is multiplied by a specular
+// term that is near zero almost everywhere, so 78% of a full cosine palette lands
+// as a dim tint; written straight into an ink it lands as a rainbow. A real note
+// shifts through maybe a third of the wheel, not all of it, so the pointer term is
+// scaled to match.
+const OVI_MIX = 0.22
+const OVI_TRAVEL = 0.18
 
 function clamp(value: number) {
   return Math.max(-1, Math.min(1, value))
+}
+
+// The same cosine palette the shader uses, so the vector foil and the canvas foil
+// shift through the same hues rather than reading as two unrelated effects.
+function spectrum(phase: number) {
+  return [0, 0.35, 0.7].map((offset) => 0.5 + 0.5 * Math.cos(6.28318 * (phase + offset)))
+}
+
+function channels(hex: string) {
+  const value = parseInt(hex.replace('#', ''), 16)
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255].map((c) => c / 255)
+}
+
+// Each stop keeps its own value and takes only the hue. The gradients on the sheet
+// are different weights of one ink — the denomination is bright, the routes on the
+// monochrome plate deliberately are not — so writing one spectrum colour into all
+// of them would flatten that back out.
+function oviStops(mount: HTMLElement) {
+  return [...mount.querySelectorAll<SVGStopElement>('[data-ovi] stop')].map((node) => {
+    const base = channels(node.getAttribute('stop-color') ?? '#808080')
+    return {
+      node,
+      base,
+      luma: base[0] * 0.2126 + base[1] * 0.7152 + base[2] * 0.0722,
+      offset: Number(node.getAttribute('offset') ?? 0),
+    }
+  })
 }
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -263,12 +297,23 @@ export function mountFoil(mount: HTMLElement) {
     gl.uniform1f(aspectUniform, width / height)
   }
 
+  const ovi = oviStops(mount)
+
   const draw = () => {
     queued = false
     resize()
     if (!reduced.matches) {
       host.style.setProperty('--tilt-y', `${(tilt[0] * TILT_DEGREES).toFixed(3)}deg`)
       host.style.setProperty('--tilt-x', `${(-tilt[1] * TILT_DEGREES).toFixed(3)}deg`)
+    }
+    for (const stop of ovi) {
+      const hue = spectrum(stop.offset * 1.3 + (tilt[0] - tilt[1]) * OVI_TRAVEL)
+      const rgb = hue.map((channel, index) => {
+        const matched = channel * stop.luma * 2
+        const mixed = stop.base[index] * (1 - OVI_MIX) + matched * OVI_MIX
+        return Math.round(Math.max(0, Math.min(1, mixed)) * 255)
+      })
+      stop.node.setAttribute('stop-color', `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`)
     }
     gl.uniform2f(tiltUniform, tilt[0], tilt[1])
     gl.drawArrays(gl.TRIANGLES, 0, 3)

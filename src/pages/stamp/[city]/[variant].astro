@@ -1,0 +1,84 @@
+---
+import Base from '../../../layouts/Base.astro'
+import Stamp from '../../../components/Stamp.astro'
+import { buildStamp, PLATE, VARIANTS } from '../../../lib/stamp'
+import { CITIES } from '../../../lib/cities'
+
+export function getStaticPaths() {
+  return CITIES.flatMap((city) =>
+    VARIANTS.map((variant) => ({ params: { city: city.slug, variant }, props: { city, variant } })),
+  )
+}
+
+const { city, variant } = Astro.props
+const art = buildStamp(city.slug, variant)
+---
+
+<Base title={`${city.name} — ${PLATE[variant]}`}>
+  <main class="stamp-page" style={`--ground:${art.ground}`}>
+    <Stamp city={city.slug} variant={variant} />
+
+    <!-- Fixed rather than in flow, so switching plates does not move the stamp
+         and the two can be compared frame to frame. -->
+    <nav class="plates">
+      {
+        VARIANTS.map((entry) => (
+          <a href={`/stamp/${city.slug}/${entry}`} aria-current={entry === variant ? 'page' : undefined}>
+            {PLATE[entry].split(' · ')[1]}
+          </a>
+        ))
+      }
+      <span class="plates-city">
+        {CITIES.map((entry) => (
+          <a href={`/stamp/${entry.slug}/${variant}`} aria-current={entry.slug === city.slug ? 'page' : undefined}>
+            {entry.name}
+          </a>
+        ))}
+      </span>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .stamp-page {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    background: var(--ground);
+  }
+
+  .plates {
+    position: fixed;
+    left: 24px;
+    bottom: 20px;
+    display: flex;
+    gap: 20px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+  }
+
+  .plates-city {
+    display: flex;
+    gap: 20px;
+    padding-left: 20px;
+    border-left: 1px solid rgb(232 230 224 / 0.16);
+  }
+
+  .plates a {
+    color: #e8e6e0;
+    opacity: 0.34;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: opacity 160ms ease-out;
+  }
+
+  .plates a:hover,
+  .plates a:focus-visible {
+    opacity: 0.72;
+  }
+
+  .plates a[aria-current='page'] {
+    opacity: 1;
+  }
+</style>
