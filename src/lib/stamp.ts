@@ -75,6 +75,7 @@ export type StampArt = {
   serial: string
   perforation: string
   diagramTransform: string
+  diagram: { tx: number; ty: number; scale: number }
   networkPath: string
   contours: { width: number; tone: number }[]
   octagram: string
@@ -427,6 +428,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     serial: `${city.name.slice(0, 3).toUpperCase()} · 0001 · ${ISSUED}`,
     perforation: perforation(STAMP.width, STAMP.height, PERF_RADIUS, PERF_PITCH),
     diagramTransform: `translate(${fixed(tx)} ${fixed(ty)}) scale(${scale.toFixed(4)})`,
+    diagram: { tx, ty, scale },
     // One concatenated path so each topographic layer costs a single node
     // instead of one per edge.
     networkPath: bands.map((band) => band.d).join(''),
