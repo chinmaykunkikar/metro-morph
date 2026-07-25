@@ -48,7 +48,14 @@ export function pick<T>(files: Record<string, T>, suffix: string): T {
   return module.default ?? module
 }
 
+// BMRCL sold naming rights, so OSM carries the sponsor as part of the official
+// station name. The sponsor is not what the station is called.
+const RENAMES: Record<string, string> = {
+  'Delta Electronics Bommasandra': 'Bommasandra',
+}
+
 export function shortLabel(name: string) {
+  if (RENAMES[name]) return RENAMES[name]
   const stripped = name
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\[[^\]]*\]/g, ' ')
