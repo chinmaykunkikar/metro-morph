@@ -22,37 +22,157 @@ const foilSpec = JSON.stringify({
   stamp,
 })
 
-const sigils = [
-  'M6 19A8 8 0 1 0 22 19A8 8 0 1 0 6 19M16 19A8 8 0 1 0 32 19A8 8 0 1 0 16 19',
-  'M3 19H27M27 9V29',
-  'M9 6V32M27 6V32M9 13H27M9 19H27M9 25H27',
+// The panel's data block, on one baseline grid and spanning the full panel so
+// the counts land on the same edge everything else does.
+const block = {
+  left: printed.x + 26,
+  right: printed.x + printed.width - 26,
+  route: printed.x + 152,
+  key: printed.y + printed.height - 158,
+  header: printed.y + printed.height - 118,
+  last: printed.y + printed.height - 36,
+  step: 24,
+}
+
+// The table grows upward off its last row, and the zone above it belongs to the
+// schematic. Bengaluru's three lines fit; Mumbai's fourteen do not, so the
+// overflow is stated rather than clipped off the paper.
+const capacity = Math.floor((block.last - (block.header + 22)) / block.step) + 1
+const legend = art.lines.length > capacity ? art.lines.slice(0, capacity - 1) : art.lines
+const withheld = art.lines.length - legend.length
+const rowCount = legend.length + (withheld > 0 ? 1 : 0)
+const first = block.last - (rowCount - 1) * block.step
+if (withheld > 0) console.info(`[stamp] ${art.slug}: legend fits ${capacity}, ${withheld} line(s) summarised`)
+
+// The title runs in the column left of the denomination and the foil star, and
+// is sized to fit it. The ratio is deliberately wider than this machine's thin
+// face measures, so a host that resolves a heavier fallback still clears.
+const TITLE_CEILING = 38
+const titleColumn = printed.width - 126
+const titleSize = Math.min(TITLE_CEILING, titleColumn / Math.max(art.network.length * 0.66, 1))
+
+// Keys the notation the diagram actually uses: the two ring sizes drawn on the
+// schematic, at the sizes they are drawn.
+const glyphKey = [
+  { radius: 8, label: 'INTERCHANGE' },
+  { radius: 4.5, label: 'TERMINUS' },
 ]
+
+// The mount is sized so the viewBox fills it exactly, which lets the foil canvas
+// be placed in percentages. Measuring it instead would mean reading a rect off a
+// tilted element, and a 3D transform reports the projected box.
+const percent = (value: number, span: number) => `${((value / span) * 100).toFixed(4)}%`
+const foilBox = [
+  `left:${percent(stamp.x, field.width)}`,
+  `top:${percent(stamp.y, field.height)}`,
+  `width:${percent(stamp.width, field.width)}`,
+  `height:${percent(stamp.height, field.height)}`,
+  `clip-path:url(#teeth-${uid})`,
+].join(';')
+
+// The sheet pivots on itself, so the printed panel stays put and only its
+// geometry changes. Pivoting on the middle of the field would swing it instead.
+const mountStyle = [
+  `--ground:${art.ground}`,
+  `--paper:${art.paperTone}`,
+  `--base:${art.base}`,
+  `--halo:${art.halo}`,
+  `--accent:${art.accent}`,
+  `--tone-0:${art.contourTones[0]}`,
+  `--tone-1:${art.contourTones[1]}`,
+  `--field-ratio:${field.width / field.height}`,
+  `--pivot-x:${percent(stamp.x + stamp.width / 2, field.width)}`,
+  `--pivot-y:${percent(stamp.y + stamp.height / 2, field.height)}`,
+].join(';')
 ---
 
 <div
-  class="stamp-host"
+  class="stamp-mount"
   data-foil
   data-foil-texture="/textures/oil-film.jpg"
->
-  <svg
-  class="stamp-poster"
-  viewBox={`0 0 ${field.width} ${field.height}`}
-  style={`--ground:${art.ground};--paper:${art.paperTone};--base:${art.base};--accent:${art.accent};--tone-0:${art.contourTones[0]};--tone-1:${art.contourTones[1]}`}
-  data-variant={variant}
+  style={mountStyle}
   role="img"
   aria-label={`${art.name} ${art.network}: octilinear schematic printed as a commemorative stamp, ${art.stationCount} stations on ${art.lineCount} lines`}
 >
+  <!-- The surround is the backing sheet the stamp is mounted on, so it holds
+       still. Its only job in the tilt is to be the fixed reference. -->
+  <svg class="stamp-plane" viewBox={`0 0 ${field.width} ${field.height}`} aria-hidden="true">
+    <defs>
+      <filter id={`soft-${uid}`} x="-24%" y="-24%" width="155%" height="155%">
+        <feGaussianBlur stdDeviation="16" />
+      </filter>
+
+      <filter id={`halo-${uid}`} x="-34%" y="-34%" width="168%" height="168%">
+        <feGaussianBlur stdDeviation="44" />
+      </filter>
+    </defs>
+
+    <rect class="stamp-ground" width={field.width} height={field.height} />
+
+    <!-- Light spilling from behind the whole object. It lives in the surround and
+         under the sheet, so the only part that shows is what spreads past the
+         perforation, which is what makes it a halo rather than a wash. -->
+    <path
+      class="stamp-halo"
+      d={art.perforation}
+      transform={`translate(${stamp.x} ${stamp.y})`}
+      filter={`url(#halo-${uid})`}
+    />
+
+    <text class="stamp-display" x="96" y="982">{art.name.toUpperCase()}</text>
+
+    <g class="stamp-notes">
+      <text x="96" y="152">{art.network.toUpperCase()}</text>
+      <text x="96" y="184">{art.stationCount} STATIONS · {art.lineCount} LINES</text>
+      <text x="96" y="216">{art.coordinates}</text>
+      <text x="96" y="248">OCTILINEAR GRID · 45° ONLY</text>
+      <text x="96" y="1182">{PLATE[variant]}</text>
+      <text class="stamp-edge-note" transform="translate(1958 1182) rotate(-90)">
+        INDIAN METRO SCHEMATICS · SERIES I
+      </text>
+    </g>
+
+    <!-- Cast by the stamp onto the surround, so it stays behind and flat. The
+         stamp lifting off it is what sells the tilt as a physical one. -->
+    <path
+      class="stamp-cast"
+      d={art.perforation}
+      transform={`translate(${stamp.x + 4} ${stamp.y + 14})`}
+      filter={`url(#soft-${uid})`}
+    />
+  </svg>
+
+<div class="stamp-sheet" data-foil-tilt>
+  <svg
+  class="stamp-plane"
+  viewBox={`0 0 ${field.width} ${field.height}`}
+  data-variant={variant}
+  aria-hidden="true"
+>
   <defs>
+    <!-- The steep alpha ramp with a negative offset is what makes this read as
+         grain. Weighting the noise straight into alpha clusters it mid-range and
+         composites as a flat veil: it lifted the panel nineteen levels and added
+         one level of texture. Clamping the lower half to zero keeps the floor at
+         the panel colour and lets only the peaks through, as speckle. -->
     <filter id={`grain-${uid}`} x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" seed="11" />
       <feColorMatrix
         type="matrix"
-        values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0.35 0.2 0 0"
+        values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0.8 0.5 0 -1.05"
       />
     </filter>
 
-    <filter id={`soft-${uid}`} x="-24%" y="-24%" width="155%" height="155%">
-      <feGaussianBlur stdDeviation="16" />
+    <!-- The same noise in black. Screening white grain lightens, which shows on
+         the near-black panel and does nothing to a saturated band; multiplying
+         black grain darkens, which does the opposite. Both layers together put
+         tooth on the paper and on the ink. -->
+    <filter id={`tooth-${uid}`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" seed="29" />
+      <feColorMatrix
+        type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0.8 0.5 0 -1.05"
+      />
     </filter>
 
     <!-- Optically variable ink. The stops are rewritten from the pointer, so
@@ -79,27 +199,6 @@ const sigils = [
     <path id={`arc-${uid}`} d={art.cancel.arc} />
   </defs>
 
-  <rect class="stamp-ground" width={field.width} height={field.height} />
-
-  <text class="stamp-display" x="96" y="982">{art.name.toUpperCase()}</text>
-
-  <g class="stamp-notes">
-    <text x="96" y="152">{art.network.toUpperCase()}</text>
-    <text x="96" y="184">{art.stationCount} STATIONS · {art.lineCount} LINES</text>
-    <text x="96" y="216">{art.coordinates}</text>
-    <text x="96" y="248">OCTILINEAR GRID · 45° ONLY</text>
-    <text x="96" y="1182">{PLATE[variant]}</text>
-    <text class="stamp-edge-note" transform="translate(1958 1182) rotate(-90)">
-      INDIAN METRO SCHEMATICS · SERIES I
-    </text>
-  </g>
-
-  <path
-    class="stamp-cast"
-    d={art.perforation}
-    transform={`translate(${stamp.x + 4} ${stamp.y + 14})`}
-    filter={`url(#soft-${uid})`}
-  />
   <path class="stamp-paper" d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
   <rect class="stamp-base" x={printed.x} y={printed.y} width={printed.width} height={printed.height} />
 
@@ -179,6 +278,14 @@ const sigils = [
     <text class="stamp-country" x={printed.x + 26} y={printed.y + 50}>भारत</text>
     <text class="stamp-latin" x={printed.x + 100} y={printed.y + 48}>INDIA</text>
 
+    <!-- The subject, on the stamp rather than on the sheet it sits on. Cut along
+         the perforation and the surround goes with it, so a title that only
+         exists out there leaves the artefact unable to say what it is. -->
+    <text class="stamp-title" x={printed.x + 26} y={printed.y + 128} font-size={titleSize}>
+      {art.network.toUpperCase()}
+    </text>
+    <text class="stamp-place" x={printed.x + 28} y={printed.y + 158}>{art.name.toUpperCase()}</text>
+
     <text
       class="stamp-value"
       x={printed.x + printed.width - 26}
@@ -204,27 +311,51 @@ const sigils = [
       fill={`url(#latent-${uid})`}
     />
 
-    <g class="stamp-sigils">
+    <g class="stamp-key" transform={`translate(${block.left} ${block.key})`}>
       {
-        sigils.map((d, index) => (
-          <path d={d} transform={`translate(${printed.x + 26 + index * 52} ${printed.y + printed.height - 156})`} />
+        glyphKey.map((glyph, index) => (
+          <Fragment>
+            <circle class="stamp-key-glyph" cx={index * 148 + 8} cy="-4" r={glyph.radius} />
+            <text class="stamp-key-label" x={index * 148 + 24} y="0">{glyph.label}</text>
+          </Fragment>
         ))
       }
     </g>
 
+    <text class="stamp-serial" x={block.right} y={block.key} text-anchor="end">{art.serial}</text>
+
+    <text class="stamp-column" x={block.right} y={block.header} text-anchor="end">STATIONS</text>
+
     {
-      art.lines.map((line, index) => (
-        <g transform={`translate(${printed.x + 26} ${printed.y + printed.height - 96 + index * 24})`}>
-          <rect width="30" height="5" y="-5" fill={line.color} />
-          <text class="stamp-legend" x="42" y="0">{line.name.toUpperCase()}</text>
-          <text class="stamp-legend" x="250" y="0" text-anchor="end">{line.stations}</text>
+      legend.map((line, index) => (
+        <g transform={`translate(0 ${first + index * block.step})`}>
+          <line
+            class="stamp-swatch"
+            x1={block.left}
+            y1="-4"
+            x2={block.left + 28}
+            y2="-4"
+            stroke={line.color}
+          />
+          <text class="stamp-legend" x={block.left + 44} y="0">{line.name.toUpperCase()}</text>
+          <text class="stamp-route" x={block.route} y="0">{line.route.toUpperCase()}</text>
+          <text class="stamp-count" x={block.right} y="0" text-anchor="end">{line.stations}</text>
         </g>
       ))
     }
 
-    <text class="stamp-serial" x={printed.x + printed.width - 26} y={printed.y + printed.height - 116} text-anchor="end">
-      {art.serial}
-    </text>
+    {
+      withheld > 0 && (
+        <g transform={`translate(0 ${block.last})`}>
+          <text class="stamp-route" x={block.left + 44} y="0">
+            AND {withheld} FURTHER {withheld === 1 ? 'LINE' : 'LINES'}
+          </text>
+          <text class="stamp-count" x={block.right} y="0" text-anchor="end">
+            {art.lines.slice(legend.length).reduce((total, line) => total + line.stations, 0)}
+          </text>
+        </g>
+      )
+    }
     <text
       class="stamp-microtext"
       x={printed.x + 26}
@@ -250,17 +381,15 @@ const sigils = [
     </text>
   </g>
 
-  <rect
-    data-foil-anchor
-    x={stamp.x}
-    y={stamp.y}
-    width={stamp.width}
-    height={stamp.height}
-    fill="none"
-    pointer-events="none"
-  />
-
   <g clip-path={`url(#paper-${uid})`}>
+    <rect
+      class="stamp-tooth"
+      x={stamp.x}
+      y={stamp.y}
+      width={stamp.width}
+      height={stamp.height}
+      filter={`url(#tooth-${uid})`}
+    />
     <rect
       class="stamp-grain"
       x={stamp.x}
@@ -272,19 +401,46 @@ const sigils = [
   </g>
 </svg>
 
-  <canvas
-    class="stamp-foil"
-    data-foil-canvas
-    aria-hidden="true"
-    style={`clip-path:url(#teeth-${uid})`}
-  ></canvas>
+  <canvas class="stamp-foil" data-foil-canvas aria-hidden="true" style={foilBox}></canvas>
+</div>
+
+  <!-- Sits outside the tilting layer on purpose. Inside it, the hit area would
+       move with the tilt it triggers, and the few pixels of travel at the edge
+       are enough to hand back a leave and start flickering. -->
+  <div class="stamp-hit" data-foil-hit style={foilBox}></div>
   <script type="application/json" data-foil-spec set:html={foilSpec} />
 </div>
 
 <style>
-  .stamp-host {
+  .stamp-mount {
+    --ink: #e8e6e0;
     position: relative;
+    width: 100%;
+    max-width: calc(100svh * var(--field-ratio));
+    aspect-ratio: var(--field-ratio);
+    margin-inline: auto;
+    /* Rotating the sheet grows its projected box past the field, which would
+       otherwise put a scrollbar on the page for the length of a hover. */
+    overflow: hidden;
+  }
+
+  /* Both planes carry the same viewBox at the same size, so the stamp needs no
+     offset of its own and the foil canvas can be placed in percentages. */
+  .stamp-plane {
     display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Tilting the stamp is what makes the moving highlight read as light on foil
+     rather than a glow following the cursor. */
+  .stamp-sheet {
+    position: absolute;
+    inset: 0;
+    transform: perspective(3200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transform-origin: var(--pivot-x) var(--pivot-y);
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
 
   .stamp-foil {
@@ -296,18 +452,28 @@ const sigils = [
   }
 
   .stamp-foil[data-ready] {
-    opacity: 0.72;
+    opacity: 0.66;
   }
 
-  .stamp-poster {
-    --ink: #e8e6e0;
-    display: block;
-    width: 100%;
-    height: auto;
+  .stamp-hit {
+    position: absolute;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stamp-sheet {
+      transform: none;
+      transition: none;
+    }
   }
 
   .stamp-ground {
     fill: var(--ground);
+  }
+
+  .stamp-halo {
+    fill: var(--halo);
+    mix-blend-mode: screen;
+    opacity: 0.26;
   }
 
   .stamp-cast {
@@ -323,9 +489,16 @@ const sigils = [
     fill: var(--base);
   }
 
+  /* Screen, not overlay. Overlay preserves the darks, so on a near-black panel
+     the grain was compositing to nothing at all. */
   .stamp-grain {
-    mix-blend-mode: overlay;
-    opacity: 0.1;
+    mix-blend-mode: screen;
+    opacity: 0.18;
+  }
+
+  .stamp-tooth {
+    mix-blend-mode: multiply;
+    opacity: 0.3;
   }
 
   /* Topographic tint: the network stroked at fifty descending widths, so the
@@ -397,6 +570,19 @@ const sigils = [
     letter-spacing: 0.32em;
   }
 
+  .stamp-furniture .stamp-title {
+    font-weight: 200;
+    letter-spacing: 0.02em;
+    opacity: 0.92;
+  }
+
+  .stamp-furniture .stamp-place {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    opacity: 0.66;
+  }
+
   .stamp-furniture .stamp-value {
     font-size: 58px;
     font-weight: 300;
@@ -411,26 +597,62 @@ const sigils = [
     opacity: 0.11;
   }
 
-  .stamp-sigils path {
-    fill: none;
+  /* Drawn at the schematic's own radii and colours, so the key is the notation
+     rather than a description of it. */
+  .stamp-key-glyph {
+    fill: var(--base);
     stroke: var(--ink);
-    stroke-width: 1.6;
+    stroke-width: 2;
+    opacity: 0.66;
+  }
+
+  .stamp-furniture .stamp-key-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    opacity: 0.6;
+  }
+
+  .stamp-swatch {
+    stroke-width: 9;
     stroke-linecap: round;
-    opacity: 0.5;
+  }
+
+
+  .stamp-furniture .stamp-column {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    opacity: 0.6;
   }
 
   .stamp-furniture .stamp-legend {
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.16em;
+    opacity: 0.82;
+  }
+
+  .stamp-furniture .stamp-route {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
     opacity: 0.62;
   }
 
+  .stamp-furniture .stamp-count {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.82;
+  }
+
   .stamp-furniture .stamp-serial {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.22em;
-    opacity: 0.5;
+    opacity: 0.6;
   }
 
   .stamp-furniture .stamp-microtext {

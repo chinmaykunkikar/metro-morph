@@ -16,7 +16,11 @@ export type LabelOptions = {
 }
 
 const FONT_SIZE = 10.5
-const CHAR_WIDTH = 0.53
+// Glyph advance plus the 0.07em the labels are tracked by. Measuring the advance
+// alone made every box 13% narrower than the text it stood for, which is harmless
+// between two stations and not at the edge of the paper: Madavara passed the
+// inside-the-frame test and then rendered past the perforation.
+const CHAR_WIDTH = 0.6
 const OFFSET = 11
 const MAX_CHARS = 26
 
@@ -71,26 +75,21 @@ function overlaps(a: Box, b: Box) {
 }
 
 /**
- * Mumbai puts 41 interchanges and 20 termini inside a dense core, so labels
- * collide badly if every one is drawn. Place the most important first and drop
- * any that cannot find a free slot, rather than shipping overlapping text.
+ * Places in the order given and drops anything that cannot find a free slot,
+ * rather than shipping overlapping text. Deciding the order is the caller's job:
+ * on a dense network the contested slots are what decides whether the map reads,
+ * and only the caller knows which stations have to win them.
  */
 export function placeLabels(stations: Station[], frame: number, viewBox: string, options: LabelOptions = {}) {
   const fontSize = options.fontSize ?? FONT_SIZE
   const candidates = candidatesFor(fontSize, options.offset ?? OFFSET)
   const [boxX, boxY, boxWidth, boxHeight] = viewBox.split(' ').map(Number)
-  const ranked = [...stations]
-    .filter((station) => station.interchange || station.degree === 1)
-    .sort((a, b) => {
-      const weight = (s: Station) => (s.interchange ? 100 : 0) + s.degree
-      return weight(b) - weight(a) || a.label.localeCompare(b.label)
-    })
 
   const taken: Box[] = [...(options.reserved ?? [])]
   const placed: PlacedLabel[] = []
   const missing: Station[] = []
 
-  for (const station of ranked) {
+  for (const station of stations) {
     if (!station.label) continue
     const lines = wrap(station.label)
     const [x, y] = station.frames[frame]
@@ -111,5 +110,5 @@ export function placeLabels(stations: Station[], frame: number, viewBox: string,
     if (!seated) missing.push(station)
   }
 
-  return { placed, missing, dropped: missing.length, considered: ranked.length }
+  return { placed, missing, dropped: missing.length, considered: stations.length }
 }

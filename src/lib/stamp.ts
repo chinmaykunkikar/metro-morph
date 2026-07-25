@@ -23,15 +23,26 @@ const PAPER_MARGIN = 30
 const SERIES_FIELD = '#07070a'
 const SERIES_PAPER = '#17171e'
 const SERIES_BASE = '#0c0c11'
+// The halo is neutral: not the city's ink, and not plain white either. Tinted a
+// couple of points toward the same blue the near-blacks carry, so the light reads
+// as belonging to the series rather than as a lamp pointed at it.
+const SERIES_HALO = '#bdbec9'
 
 const PERF_RADIUS = 12
 const PERF_PITCH = 28
 const PERF_JITTER = 1.2
+// Solid paper kept clear at each corner, measured to the first bite centre.
+const PERF_CORNER = 30
 
 // The schematic is fitted inside the printed panel and pushed off-axis. The
 // unnamed plate scales past the panel instead, so the network is cropped by the
 // perforation rather than drifting out onto the surround.
 const DIAGRAM_INSET = 58
+const DIAGRAM_TOP = 186
+const DIAGRAM_BOTTOM = 212
+const BAND_PERCENTILE = 0.15
+const BAND_SHARE = 0.5
+const BAND_FLOOR = 4
 const DIAGRAM_CROP = 1.34
 const DIAGRAM_BIAS_X = 0.34
 const DIAGRAM_BIAS_Y = 0.44
@@ -44,10 +55,41 @@ const CONTOUR_HAIRLINE = 3
 const BAND_WIDTH = 9
 const CASING_EXTRA = 5
 const LABEL_SIZE = 13
+const MAJOR_LABELS = 12
+
+// Named stops are a curation, not a derivation. Promoted stations are labelled
+// even when the topology says they are ordinary, and get first refusal at a slot;
+// suppressed ones keep their glyph and lose their name.
+const LABEL_POLICY: Record<string, { promote?: string[]; suppress?: string[] }> = {
+  mumbai: {
+    promote: ['Thane', 'Vashi'],
+    suppress: [
+      'Sandhurst Road',
+      'Mankhurd',
+      'Kopar',
+      'Dativali',
+      'D. N. Nagar',
+      'Kashigaon',
+      'Sanpada',
+      'Grant Road',
+      'Mahalaxmi',
+      'Baman-Dongri',
+      'Jogeshwari',
+      'Uran',
+      'Nerul',
+    ],
+  },
+}
 const RING_RADIUS = 8
 const DOT_RADIUS = 4.5
 const GLYPH_STROKE = 2
-const SIMPLIFY_EPSILON = 2
+// Only enough to collapse the collinear samples between corners. It was 2, to
+// absorb the micro-zigzags octi used to emit, and at 2 it was also eating the
+// elbows: every edge came out as a single chord between its endpoints, which put
+// the shape back at an arbitrary angle after the layout had become exact. The
+// zigzags are gone now that the routing is generated rather than sampled, so this
+// only has to beat floating-point noise on a straight run.
+const SIMPLIFY_EPSILON = 0.05
 const PLATE_SHIFT = 1.8
 const OCTAGRAM_RADIUS = 15
 
@@ -72,6 +114,7 @@ export type StampArt = {
   ground: string
   paperTone: string
   base: string
+  halo: string
   accent: string
   contourTones: [string, string]
   microtext: string
@@ -97,7 +140,7 @@ export type StampArt = {
   glyphStroke: number
   stationCount: number
   lineCount: number
-  lines: { name: string; color: string; stations: number }[]
+  lines: { name: string; color: string; stations: number; route: string }[]
   denomination: string
   issued: string
   coordinates: string
@@ -110,10 +153,16 @@ const graphFiles = import.meta.glob<GraphFile>('../../data/out/*-graph.json', { 
 
 const fixed = (value: number) => value.toFixed(1)
 
-function bites(length: number, pitch: number) {
-  const count = Math.max(4, Math.round(length / pitch))
-  const step = length / count
-  return Array.from({ length: count }, (_, i) => (i + 0.5) * step)
+// Bites are inset from both ends so each corner keeps a solid lobe of paper, the
+// way a real sheet does: the pins cannot punch closer to the corner than their own
+// spacing without tearing it off. Starting them half a pitch in left about two
+// units of paper at each corner, so the corner came out as a thin nub between two
+// bites instead of a square of material.
+function bites(length: number, pitch: number, corner: number) {
+  const span = length - corner * 2
+  const count = Math.max(3, Math.round(span / pitch))
+  const step = span / count
+  return Array.from({ length: count }, (_, i) => corner + (i + 0.5) * step)
 }
 
 // A real perforation is punched by pins with a little play, so no two teeth are
@@ -138,8 +187,8 @@ export function perforation(
   pitch: number,
   unit = false,
 ) {
-  const across = bites(width, pitch)
-  const down = bites(height, pitch)
+  const across = bites(width, pitch, PERF_CORNER)
+  const down = bites(height, pitch, PERF_CORNER)
   const wobble = wobbler()
   const sx = unit ? 1 / width : 1
   const sy = unit ? 1 / height : 1
@@ -176,6 +225,49 @@ export function perforation(
     d += `L${nx(off)} ${ny(at + r)}${arc(r, off, at - r)}`
   }
   return `${d}Z`
+}
+
+// Pulls chroma out of a colour while holding its lightness and hue, by scaling the
+// two OKLab opponent axes. Done here rather than by editing the hexes in the
+// pipeline: those are the real operator colours and the data should keep saying so.
+// What is muted is the printing, which is also true of the thing being imitated.
+const INK_CHROMA = 0.75
+
+function toLinear(channel: number) {
+  return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)
+}
+
+function toGamma(channel: number) {
+  const bounded = Math.min(1, Math.max(0, channel))
+  return bounded <= 0.0031308 ? 12.92 * bounded : 1.055 * Math.pow(bounded, 1 / 2.4) - 0.055
+}
+
+function desaturate(hex: string, factor: number) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!match) return hex
+  const value = parseInt(match[1], 16)
+  const r = toLinear(((value >> 16) & 255) / 255)
+  const g = toLinear(((value >> 8) & 255) / 255)
+  const b = toLinear((value & 255) / 255)
+
+  const long = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const medium = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const short = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+
+  const lightness = 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short
+  const green = (1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short) * factor
+  const blue = (0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short) * factor
+
+  const l = (lightness + 0.3963377774 * green + 0.2158037573 * blue) ** 3
+  const m = (lightness - 0.1055613458 * green - 0.0638541728 * blue) ** 3
+  const s = (lightness - 0.0894841775 * green - 1.291485548 * blue) ** 3
+
+  const out = [
+    toGamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    toGamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    toGamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ]
+  return `#${out.map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`
 }
 
 function flip(run: number[]) {
@@ -422,14 +514,34 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     height: STAMP.height - PAPER_MARGIN * 2,
   }
 
+  // The zone clears the masthead above and the data block below, rather than
+  // running the full panel and letting a dense network overrun both.
   const zone = {
     x: printed.x + DIAGRAM_INSET,
-    y: printed.y + DIAGRAM_INSET,
+    y: printed.y + DIAGRAM_TOP,
     width: printed.width - DIAGRAM_INSET * 2,
-    height: printed.height - DIAGRAM_INSET * 2,
+    height: printed.height - DIAGRAM_TOP - DIAGRAM_BOTTOM,
   }
   const fit = Math.min(zone.width / bounds.width, zone.height / bounds.height)
   const scale = variant === 'unnamed' ? fit * DIAGRAM_CROP : fit
+
+  // Ink weight follows the room each station actually got, measured in rendered
+  // units so it tracks both things at once: shrink the diagram and the bands
+  // shrink with it, and a network whose stops sit closer together gets thinner
+  // bands than one with the same footprint and a third as many.
+  //
+  // The tight end of the distribution rather than the middle. Mumbai's median
+  // spacing is wider than Bengaluru's, because the long suburban arms drag it up,
+  // while the core the bands have to survive is a good deal tighter.
+  const spans = map.ribbons
+    .map((ribbon) => {
+      const frame = ribbon.frames[OCTILINEAR]
+      return Math.hypot(frame[frame.length - 2] - frame[0], frame[frame.length - 1] - frame[1])
+    })
+    .sort((a, b) => a - b)
+  const tight = (spans[Math.floor(spans.length * BAND_PERCENTILE)] ?? 0) * scale
+  const band = Math.min(BAND_WIDTH, Math.max(BAND_FLOOR, tight * BAND_SHARE))
+  const inked = band / BAND_WIDTH
   const tx = zone.x + (zone.width - bounds.width * scale) * DIAGRAM_BIAS_X - bounds.x * scale
   const ty = zone.y + (zone.height - bounds.height * scale) * DIAGRAM_BIAS_Y - bounds.y * scale
 
@@ -441,22 +553,53 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
   ].join(' ')
 
   const type = { fontSize: LABEL_SIZE / scale, offset: (LABEL_SIZE + RING_RADIUS) / scale }
-  const firstPass = placeLabels(map.stations, OCTILINEAR, labelViewBox, {
-    ...type,
-    reserved: bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.5),
-  })
 
-  // A name crossing a band still reads through its halo, so a label that cannot
-  // clear the full corridors is retried against narrow ones rather than dropped.
-  // One unnamed terminus among five is more obvious than one name grazing a line.
-  const retry = placeLabels(firstPass.missing, OCTILINEAR, labelViewBox, {
+  // On a dense network the contested slots decide whether the map reads, so the
+  // order matters more than the packing. Most lines first, then most edges.
+  //
+  // The lists on top of that are editorial, and have to be: which stops a reader
+  // needs is not a property of the graph. Vashi is the case in point. Folding
+  // Trans-Harbour into Harbour leaves one line arriving on both sides of it, so
+  // the interchange test correctly says it is a through station, and it is still
+  // the one you would name in Navi Mumbai.
+  const policy = LABEL_POLICY[slug] ?? {}
+  const promoted = new Set(policy.promote ?? [])
+  const suppressed = new Set(policy.suppress ?? [])
+  const named = map.stations
+    .filter(
+      (station) =>
+        !suppressed.has(station.label) &&
+        (promoted.has(station.label) || station.interchange || station.degree === 1),
+    )
+    .sort(
+      (a, b) =>
+        Number(promoted.has(b.label)) - Number(promoted.has(a.label)) ||
+        b.lines - a.lines ||
+        b.degree - a.degree ||
+        a.label.localeCompare(b.label),
+    )
+
+  const wide = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.5)
+  const narrow = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.22)
+  const boxes = (labels: PlacedLabel[]) => labels.map((label) => labelBox(label, type.fontSize))
+
+  // The busiest nodes are the hardest to label, because their own bands radiate
+  // in every direction and block all eight slots. Dadar has six edges, so it lost
+  // its name to Kashigaon while ranking far above it. They get first refusal, and
+  // against the narrow corridors, since a name reads through a band's halo.
+  const majors = placeLabels(named.slice(0, MAJOR_LABELS), OCTILINEAR, labelViewBox, {
     ...type,
-    reserved: [
-      ...firstPass.placed.map((label) => labelBox(label, type.fontSize)),
-      ...bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.22),
-    ],
+    reserved: narrow,
   })
-  const placed = [...firstPass.placed, ...retry.placed]
+  const rest = placeLabels(named.slice(MAJOR_LABELS), OCTILINEAR, labelViewBox, {
+    ...type,
+    reserved: [...boxes(majors.placed), ...wide],
+  })
+  const retry = placeLabels([...majors.missing, ...rest.missing], OCTILINEAR, labelViewBox, {
+    ...type,
+    reserved: [...boxes(majors.placed), ...boxes(rest.placed), ...narrow],
+  })
+  const placed = [...majors.placed, ...rest.placed, ...retry.placed]
   if (retry.dropped > 0) console.info(`[stamp] ${slug}: ${retry.dropped} label(s) had no free slot`)
 
   const grouped = new Map<string, { color: string; status: string; runs: number[][] }>()
@@ -469,7 +612,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
   const bands = [...grouped.values()].flatMap((entry) =>
     chain(entry.runs).map((run) => ({
       d: toPath(run),
-      color: entry.color,
+      color: desaturate(entry.color, INK_CHROMA),
       status: entry.status,
       ...plateShift(entry.color),
     })),
@@ -498,8 +641,12 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     ground: SERIES_FIELD,
     paperTone: SERIES_PAPER,
     base: SERIES_BASE,
-    accent: vividColor(map.lines),
-    contourTones: ['#26262f', '#2c2c38'],
+    halo: SERIES_HALO,
+    accent: desaturate(vividColor(map.lines), INK_CHROMA),
+    // Two tones a hair off the panel, alternating so consecutive rings separate.
+    // Kept this close on purpose: the tint should be at the edge of noticing,
+    // felt as a surface rather than read as a second set of lines.
+    contourTones: ['#16161c', '#18181f'],
     // Microprinting: the machine line repeated at a size where it reads as a
     // hairline rule until you zoom in, which is the point of it. Sized to the
     // panel from the glyph advance and cut to length, because repeating by a
@@ -540,18 +687,25 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     // ponytail: band width is field-space, divided back out of the schematic
     // scale. Stays under layouts.ts BAND_GAP for Bengaluru because no two lines
     // share track there; Mumbai's shared corridors need the gap raised first.
-    bandWidth: BAND_WIDTH / scale,
-    casingWidth: (BAND_WIDTH + CASING_EXTRA) / scale,
+    bandWidth: band / scale,
+    casingWidth: (band + CASING_EXTRA * inked) / scale,
     labelSize: LABEL_SIZE / scale,
-    ringRadius: RING_RADIUS / scale,
-    dotRadius: DOT_RADIUS / scale,
-    glyphStroke: GLYPH_STROKE / scale,
+    ringRadius: (RING_RADIUS * inked) / scale,
+    dotRadius: (DOT_RADIUS * inked) / scale,
+    glyphStroke: (GLYPH_STROKE * inked) / scale,
     stationCount: map.stations.length,
     lineCount: Object.values(map.lines).filter((line) => line.status === 'operational').length,
     lines: Object.entries(map.lines)
       .filter(([, line]) => line.status === 'operational')
       .sort((a, b) => b[1].stations - a[1].stations)
-      .map(([name, line]) => ({ name, color: line.color, stations: line.stations })),
+      .map(([name, line]) => ({
+        name: name.replace(/\s+line$/i, ''),
+        color: desaturate(line.color, INK_CHROMA),
+        stations: line.stations,
+        // The swatch already says which colour it is. What a legend is for is
+        // where the line runs, which nothing else on the stamp states.
+        route: (map.termini[name] ?? []).join(' · '),
+      })),
     denomination: DENOMINATION,
     issued: ISSUED,
     coordinates,

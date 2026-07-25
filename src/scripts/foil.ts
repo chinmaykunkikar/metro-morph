@@ -65,17 +65,21 @@ void main() {
   float spot = falloff(centred - vec2(uTilt.x * 0.5 * uAspect, uTilt.y * 0.5), 0.17);
 
   // A patch of oil film that stays where it is, the way the bloom sits in one
-  // corner of a real foil. Independent of the pointer.
+  // corner of a real foil. Independent of the pointer, and wide, because the
+  // thing being imitated is a diffuse slick rather than a spot.
   vec2 patch = centred - vec2(-0.19 * uAspect, -0.26);
-  float bloom = falloff(patch, 0.34);
+  float bloom = falloff(patch, 0.46);
   vec3 film = texture2D(uFilm, clamp(flipped + uTilt * 0.02, 0.002, 0.998)).rgb;
 
+  // Mostly spectrum rather than mostly white. Optically variable ink has almost
+  // no white in it: the whole effect is hue shifting with angle, so a highlight
+  // that is 80% white reads as a glare on plastic instead.
   float phase = h * 1.1 + dot(centred, uTilt) * 0.5;
-  vec3 sheen = mix(vec3(1.0), spectrum(fract(phase)), 0.18);
+  vec3 sheen = mix(vec3(1.0), spectrum(fract(phase)), 0.78);
 
-  vec3 lit = sheen * spec * line * spot * 1.6
-           + sheen * line * 0.015
-           + film * bloom * 0.42;
+  vec3 lit = sheen * spec * line * spot * 1.15
+           + sheen * line * 0.02
+           + film * bloom * 0.62;
 
   float edge = smoothstep(0.0, 0.02, vUv.x) * smoothstep(1.0, 0.98, vUv.x)
              * smoothstep(0.0, 0.014, vUv.y) * smoothstep(1.0, 0.986, vUv.y);
@@ -98,6 +102,11 @@ const HEIGHT_WIDTH = 512
 const LINE_WIDTH = 1024
 const HEIGHT_SMOOTH = 7
 const RELIEF_GAIN = 7
+const TILT_DEGREES = 4
+
+function clamp(value: number) {
+  return Math.max(-1, Math.min(1, value))
+}
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
@@ -194,15 +203,15 @@ function upload(gl: WebGLRenderingContext, unit: number, source: TexImageSource)
   return texture
 }
 
-export function mountFoil(host: HTMLElement) {
-  const canvas = host.querySelector<HTMLCanvasElement>('[data-foil-canvas]')
-  const svg = host.querySelector<SVGSVGElement>('svg.stamp-poster')
-  // The SVG box is wider than its drawn content whenever max-height letterboxes
-  // it, so the canvas is placed off an anchor rect inside the viewBox instead.
-  const anchor = host.querySelector<SVGRectElement>('[data-foil-anchor]')
-  const payload = host.querySelector<HTMLScriptElement>('[data-foil-spec]')
-  const source = host.dataset.foilTexture
-  if (!canvas || !svg || !anchor || !payload?.textContent || !source) return
+export function mountFoil(mount: HTMLElement) {
+  const canvas = mount.querySelector<HTMLCanvasElement>('[data-foil-canvas]')
+  const host = mount.querySelector<HTMLElement>('[data-foil-tilt]')
+  // Clipped to the perforation, and untilted, so it is both the exact silhouette
+  // to hit-test against and a stable box to normalise the pointer against.
+  const hit = mount.querySelector<HTMLElement>('[data-foil-hit]')
+  const payload = mount.querySelector<HTMLScriptElement>('[data-foil-spec]')
+  const source = mount.dataset.foilTexture
+  if (!canvas || !host || !hit || !payload?.textContent || !source) return
 
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false })
   if (!gl) return
@@ -237,34 +246,30 @@ export function mountFoil(host: HTMLElement) {
   const aspectUniform = gl.getUniformLocation(handle, 'uAspect')
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let tilt: [number, number] = reduced.matches ? [0.4, -0.3] : [0.1, -0.1]
+  const rest: [number, number] = reduced.matches ? [0.4, -0.3] : [0.1, -0.1]
+  let tilt: [number, number] = rest
   let queued = false
 
-  const place = () => {
-    const box = anchor.getBoundingClientRect()
-    const outer = host.getBoundingClientRect()
-    if (box.width === 0) return
-    Object.assign(canvas.style, {
-      left: `${box.left - outer.left}px`,
-      top: `${box.top - outer.top}px`,
-      width: `${box.width}px`,
-      height: `${box.height}px`,
-    })
-
+  // The canvas is placed in percentages by the markup, so its size comes from
+  // layout, which a transform on an ancestor does not disturb.
+  const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2)
-    const width = Math.max(1, Math.round(box.width * ratio))
-    const height = Math.max(1, Math.round(box.height * ratio))
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width
-      canvas.height = height
-      gl.viewport(0, 0, width, height)
-      gl.uniform1f(aspectUniform, width / height)
-    }
+    const width = Math.max(1, Math.round(canvas.clientWidth * ratio))
+    const height = Math.max(1, Math.round(canvas.clientHeight * ratio))
+    if (canvas.width === width && canvas.height === height) return
+    canvas.width = width
+    canvas.height = height
+    gl.viewport(0, 0, width, height)
+    gl.uniform1f(aspectUniform, width / height)
   }
 
   const draw = () => {
     queued = false
-    place()
+    resize()
+    if (!reduced.matches) {
+      host.style.setProperty('--tilt-y', `${(tilt[0] * TILT_DEGREES).toFixed(3)}deg`)
+      host.style.setProperty('--tilt-x', `${(-tilt[1] * TILT_DEGREES).toFixed(3)}deg`)
+    }
     gl.uniform2f(tiltUniform, tilt[0], tilt[1])
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
@@ -287,19 +292,23 @@ export function mountFoil(host: HTMLElement) {
   film.src = source
 
   if (!reduced.matches) {
-    window.addEventListener(
+    hit.addEventListener(
       'pointermove',
       (event) => {
-        const box = anchor.getBoundingClientRect()
+        const box = hit.getBoundingClientRect()
         if (box.width === 0) return
         tilt = [
-          Math.max(-1.4, Math.min(1.4, ((event.clientX - box.left) / box.width) * 2 - 1)),
-          Math.max(-1.4, Math.min(1.4, ((event.clientY - box.top) / box.height) * 2 - 1)),
+          clamp(((event.clientX - box.left) / box.width) * 2 - 1),
+          clamp(((event.clientY - box.top) / box.height) * 2 - 1),
         ]
         request()
       },
       { passive: true },
     )
+    hit.addEventListener('pointerleave', () => {
+      tilt = rest
+      request()
+    })
   }
   window.addEventListener('resize', request)
 }
