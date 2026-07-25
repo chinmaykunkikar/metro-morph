@@ -101,7 +101,14 @@ const sigils = [
     <g class="stamp-contours" transform={art.diagramTransform}>
       {
         art.contours.map((contour) => (
-          <path d={art.networkPath} stroke-width={contour.width} data-tone={contour.tone} />
+          <Fragment>
+            <path d={art.networkPath} stroke-width={contour.width} data-tone={contour.tone} />
+            <path
+              d={art.networkPath}
+              stroke-width={Math.max(1, contour.width - art.hairline)}
+              data-tone="void"
+            />
+          </Fragment>
         ))
       }
     </g>
@@ -111,20 +118,6 @@ const sigils = [
     <g class="stamp-diagram" transform={art.diagramTransform}>
     <g class="stamp-casing">
       {art.bands.map((band) => <path d={band.d} stroke-width={art.casingWidth} />)}
-    </g>
-
-    <g class="stamp-plate">
-      {
-        art.bands.map((band) => (
-          <path
-            d={band.d}
-            stroke={variant === 'mono' ? 'var(--ink)' : band.color}
-            stroke-width={art.bandWidth}
-            transform={`translate(${band.shiftX.toFixed(2)} ${band.shiftY.toFixed(2)})`}
-            data-status={band.status}
-          />
-        ))
-      }
     </g>
 
     <g class="stamp-ink">
@@ -286,7 +279,7 @@ const sigils = [
   }
 
   .stamp-foil[data-ready] {
-    opacity: 0.4;
+    opacity: 0.72;
   }
 
   .stamp-poster {
@@ -334,6 +327,10 @@ const sigils = [
     stroke: var(--tone-1);
   }
 
+  .stamp-contours path[data-tone='void'] {
+    stroke: var(--base);
+  }
+
   /* Casing in the panel's own colour: invisible on the panel, and the thing
      that keeps the bands legible where one arm crosses the perforation. */
   .stamp-casing path {
@@ -343,19 +340,12 @@ const sigils = [
     stroke-linejoin: miter;
   }
 
-  .stamp-plate path,
   .stamp-ink path {
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: miter;
   }
 
-  .stamp-plate {
-    mix-blend-mode: screen;
-    opacity: 0.34;
-  }
-
-  .stamp-plate path[data-status='construction'],
   .stamp-ink path[data-status='construction'] {
     stroke-dasharray: 26 16;
   }

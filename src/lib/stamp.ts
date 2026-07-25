@@ -37,8 +37,9 @@ const DIAGRAM_BIAS_X = 0.34
 const DIAGRAM_BIAS_Y = 0.44
 
 const CONTOUR_WIDEST = 620
-const CONTOUR_STEP = 9
-const CONTOUR_LAYERS = 64
+const CONTOUR_STEP = 19
+const CONTOUR_LAYERS = 32
+const CONTOUR_HAIRLINE = 3
 
 const BAND_WIDTH = 9
 const CASING_EXTRA = 5
@@ -78,6 +79,7 @@ export type StampArt = {
   diagram: { tx: number; ty: number; scale: number }
   networkPath: string
   contours: { width: number; tone: number }[]
+  hairline: number
   octagram: string
   cancel: { x: number; y: number; outer: number; inner: number; arc: string; killers: string[] }
   bands: { d: string; color: string; shiftX: number; shiftY: number; status: string }[]
@@ -421,7 +423,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     paperTone: SERIES_PAPER,
     base: SERIES_BASE,
     accent: vividColor(map.lines),
-    contourTones: ['#101017', '#16161f'],
+    contourTones: ['#26262f', '#2c2c38'],
     // Microprinting: the machine line repeated at a size where it reads as a
     // hairline rule until you zoom in, which is the point of it.
     microtext: `${machineLine.replace(/<+$/, '')} `.repeat(Math.ceil(MICROTEXT_LENGTH / 24)),
@@ -436,6 +438,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
       width: CONTOUR_WIDEST - i * CONTOUR_STEP,
       tone: i % 2,
     })),
+    hairline: CONTOUR_HAIRLINE,
     octagram: octagram(OCTAGRAM_RADIUS),
     cancel: {
       ...CANCEL,
