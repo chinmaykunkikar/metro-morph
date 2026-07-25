@@ -5,6 +5,19 @@ CITY="${1:-bengaluru}"
 GRIDS="${GRIDS:-octilinear orthoradial hexalinear ortholinear}"
 MODE="${MODE:-heur}"
 GRID_SIZE="${GRID_SIZE:-100%}"
+# Cost of a diagonal against an axis, and it has to be per city.
+#
+# Mumbai at octi's default .5 came out 56% axis-aligned by length and read as a
+# tangle; 1.5 takes it to 74% and past that nothing more moves. Bengaluru wants
+# the opposite: with only three lines and no congestion, cheap diagonals give it
+# long clean 45 degree runs into Madavara, Challaghatta and Bommasandra, which is
+# the whole character of the plate. Penalising them globally to fix Mumbai turned
+# Bengaluru into right angles with apologetic little jogs.
+case "$CITY" in
+  mumbai) DEFAULT_DIAG_PEN=1.5 ;;
+  *)      DEFAULT_DIAG_PEN=0.5 ;;
+esac
+DIAG_PEN="${DIAG_PEN:-$DEFAULT_DIAG_PEN}"
 IMAGE="${IMAGE:-loom-local}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -51,7 +64,7 @@ for grid in $GRIDS; do
   printf '%-14s ' "$grid"
   start=$SECONDS
   if docker run --rm -i "$IMAGE" \
-       octi -b "$grid" -g "$GRID_SIZE" -m "$MODE" \
+       octi -b "$grid" -g "$GRID_SIZE" -m "$MODE" --diag-pen "$DIAG_PEN" \
        < "$SOURCE" > "$dest" 2> "$log"; then
     elapsed=$((SECONDS - start))
     if [[ -s "$dest" ]]; then

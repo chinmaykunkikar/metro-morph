@@ -21,7 +21,7 @@ with the same k to stay registered.
 # Bengaluru spans 40 km with even spacing and needs no warp; k=1 is the identity.
 CITY_K = {
     "bengaluru": 1.0,
-    "mumbai": 0.55,
+    "mumbai": 0.35,
 }
 DEFAULT_K = 1.0
 

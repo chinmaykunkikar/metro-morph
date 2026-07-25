@@ -15,7 +15,7 @@ CITY_LINES = {
         "Yellow Line": "F8D731",
     },
     "mumbai": {
-        "Western Line": "EBCF1F",
+        "Western Line": "F07020",
         "Central Line": "FF0000",
         "Harbour Line": "303888",
         "Trans-Harbour Line": "4B0082",
@@ -28,19 +28,30 @@ CITY_LINES = {
         "Line 3": "00B7C2",
         "Line 7": "E31E24",
         "Line 9": "E31E24",
-        "Navi Mumbai Line 1": "77248B",
-        "Monorail": "6C4A9E",
     },
 }
 
+# Navi Mumbai Metro is a different operator and the monorail a different mode,
+# so neither belongs on Mumbai's plate. The override below stays: OSM calls Navi
+# Mumbai's line "Line 1" too, and without the rename it would merge into
+# Mumbai's Line 1 instead of falling outside CITY_LINES and being dropped.
 CORRIDOR_OVERRIDES = {
     "mumbai": {
         ("Line 1", "#77248B"): "Navi Mumbai Line 1",
     },
 }
 
-MONORAIL = {
-    "mumbai": {"corridor": "Monorail", "station_tag": ("station", "monorail"), "way_tag": ("railway", "monorail")},
+MONORAIL: dict[str, dict] = {}
+
+# Routes the operator numbers and paints as one line. Folded together here rather
+# than at render time so loom and octi see one corridor instead of two running
+# alongside for their whole length, which is a materially easier layout problem.
+ALIASES = {
+    "mumbai": {
+        "Trans-Harbour Line": "Harbour Line",
+        "Line 2B": "Line 2",
+        "Line 9": "Line 7",
+    },
 }
 
 MERGE_RADIUS_M = 1500
@@ -54,7 +65,8 @@ def corridor_key(city, tags):
     base = name.split("(")[0].split(":")[0].strip()
     base = base.replace("–", "-").replace("—", "-")
     override = CORRIDOR_OVERRIDES.get(city, {}).get((base, tags.get("colour", "")))
-    return override or base
+    base = override or base
+    return ALIASES.get(city, {}).get(base, base)
 
 
 def norm_name(name):
