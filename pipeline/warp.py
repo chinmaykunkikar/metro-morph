@@ -19,8 +19,13 @@ with the same k to stay registered.
 """
 
 # Bengaluru spans 40 km with even spacing and needs no warp; k=1 is the identity.
+# Delhi is 48 x 45 km and reads as evenly spread by the only measure that matters
+# here: 28% of its stations sit inside the inner quarter-radius, against Bengaluru's
+# 29% and Mumbai's 74%. A city being large is not what asks for the warp; a city
+# being lopsided is.
 CITY_K = {
     "bengaluru": 1.0,
+    "delhi": 1.0,
     "mumbai": 0.35,
 }
 DEFAULT_K = 1.0

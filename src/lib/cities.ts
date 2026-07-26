@@ -8,10 +8,10 @@ export type City = {
 export const CITIES: City[] = [
   { slug: 'mumbai', name: 'Mumbai', network: 'Suburban & Metro', status: 'live' },
   { slug: 'bengaluru', name: 'Bengaluru', network: 'Namma Metro', status: 'live' },
+  { slug: 'delhi', name: 'Delhi', network: 'Delhi Metro', status: 'live' },
 ]
 
 export const PLANNED: City[] = [
-  { slug: 'delhi', name: 'Delhi', network: 'Delhi Metro', status: 'planned' },
   { slug: 'chennai', name: 'Chennai', network: 'Chennai Metro', status: 'planned' },
   { slug: 'kolkata', name: 'Kolkata', network: 'Kolkata Metro', status: 'planned' },
   { slug: 'hyderabad', name: 'Hyderabad', network: 'Hyderabad Metro', status: 'planned' },

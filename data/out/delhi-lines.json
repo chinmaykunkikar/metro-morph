@@ -1,0 +1,47 @@
+{
+  "Airport Express Line": {
+    "color": "#FF8C00",
+    "status": "operational",
+    "stations": 7
+  },
+  "Blue Line": {
+    "color": "#4169E1",
+    "status": "operational",
+    "stations": 57
+  },
+  "Green Line": {
+    "color": "#008000",
+    "status": "operational",
+    "stations": 23
+  },
+  "Grey Line": {
+    "color": "#838996",
+    "status": "operational",
+    "stations": 4
+  },
+  "Magenta Line": {
+    "color": "#CC338B",
+    "status": "operational",
+    "stations": 33
+  },
+  "Pink Line": {
+    "color": "#FC8EAC",
+    "status": "operational",
+    "stations": 46
+  },
+  "Red Line": {
+    "color": "#FF4040",
+    "status": "operational",
+    "stations": 29
+  },
+  "Violet Line": {
+    "color": "#553592",
+    "status": "operational",
+    "stations": 34
+  },
+  "Yellow Line": {
+    "color": "#FFDF00",
+    "status": "operational",
+    "stations": 37
+  }
+}

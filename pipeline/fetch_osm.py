@@ -17,6 +17,13 @@ CITIES = {
         "bbox": (12.70, 77.30, 13.25, 77.90),
         "routes": ["subway"],
     },
+    # Wide enough for the whole DMRC reach: Bahadurgarh west, Ballabhgarh south,
+    # Ghaziabad and Greater Noida east. Noida's own Aqua Line falls inside it and
+    # gets dropped by name, the way Navi Mumbai's does.
+    "delhi": {
+        "bbox": (28.25, 76.75, 28.85, 77.65),
+        "routes": ["subway"],
+    },
     "mumbai": {
         "bbox": (18.80, 72.70, 19.80, 73.60),
         "routes": ["subway", "train"],

@@ -54,6 +54,9 @@ export function pick<T>(files: Record<string, T>, suffix: string): T {
 // station name. The sponsor is not what the station is called.
 const RENAMES: Record<string, string> = {
   'Delta Electronics Bommasandra': 'Bommasandra',
+  // OSM names the Airport Express platforms after the terminal building. Everyone
+  // else, including DMRC's own map, calls the interchange New Delhi.
+  'New Delhi Airport Express Terminal': 'New Delhi',
 }
 
 // Shares a metropolitan area but not an operator, or not the mode.

@@ -14,6 +14,24 @@ CITY_LINES = {
         "Green Line": "56B148",
         "Yellow Line": "F8D731",
     },
+    # DMRC publishes no hex values, and the two machine-readable sources agree on a
+    # set of CSS-named approximations (Tomato, RoyalBlue, DarkOrange). Taken as-is
+    # because hue is the only part that survives: inkPlate re-levels every line's
+    # lightness into one band and scales chroma, so the difference between these and
+    # the print inks lands under the treatment. The one disagreement is Green, where
+    # the module says LightSeaGreen and the route relations say #008000; the line is
+    # called Green, so the relations win.
+    "delhi": {
+        "Red Line": "FF4040",
+        "Yellow Line": "FFDF00",
+        "Blue Line": "4169E1",
+        "Green Line": "008000",
+        "Violet Line": "553592",
+        "Pink Line": "FC8EAC",
+        "Magenta Line": "CC338B",
+        "Grey Line": "838996",
+        "Airport Express Line": "FF8C00",
+    },
     "mumbai": {
         "Western Line": "F07020",
         "Central Line": "FF0000",
