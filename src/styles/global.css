@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Self-hosted rather than a Google Fonts link, so the type is identical offline,
+   in a headless render, and on any OS. Inter carries the whole Latin document;
+   Noto Sans Devanagari is here only for the one word of it that is Devanagari. */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+
 @theme {
   --color-paper: #f1efe9;
   --color-land: #fbfaf6;
@@ -13,8 +19,11 @@
   --color-stamp-ink: #1a1712;
   --color-stamp-type: #f0e7d6;
 
-  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-devanagari: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", sans-serif;
+  /* One variable family across the series, so the 200 weight the mastheads are set
+     in exists everywhere rather than falling back to a regular on Linux and
+     Windows, which is what Helvetica Neue UltraLight did. */
+  --font-display: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", sans-serif;
 
   --text-display: clamp(2.75rem, 9vw, 7rem);
   --text-display--line-height: 0.88;

@@ -5,14 +5,14 @@ import { CITIES } from './cities'
 
 const OCTILINEAR = GRIDS.indexOf('octilinear') + 1
 
-export const VARIANTS = ['named', 'unnamed', 'mono', 'tempered'] as const
+export const VARIANTS = ['series', 'unnamed', 'mono', 'vivid'] as const
 export type Variant = (typeof VARIANTS)[number]
 
 export const PLATE: Record<Variant, string> = {
-  named: 'PLATE A · NAMED',
+  series: 'PLATE A · SERIES',
   unnamed: 'PLATE B · UNNAMED',
   mono: 'PLATE C · MONOCHROME',
-  tempered: 'PLATE D · TEMPERED',
+  vivid: 'PLATE D · UNTEMPERED',
 }
 
 const FIELD = { width: 2000, height: 1250 }
@@ -41,7 +41,9 @@ const PERF_CORNER = 30
 // perforation rather than drifting out onto the surround.
 const DIAGRAM_INSET = 58
 const DIAGRAM_TOP = 186
-const DIAGRAM_BOTTOM = 212
+// The footer is two rules and the microprinting now that the line table is gone,
+// and the height it used to take belongs to the map.
+const DIAGRAM_BOTTOM = 122
 const BAND_PERCENTILE = 0.15
 const BAND_SHARE = 0.5
 const BAND_FLOOR = 4
@@ -143,7 +145,7 @@ export type StampArt = {
   glyphStroke: number
   stationCount: number
   lineCount: number
-  lines: { name: string; color: string; stations: number; route: string }[]
+  interchangeCount: number
   denomination: string
   issued: string
   coordinates: string
@@ -246,11 +248,14 @@ const INK_CHROMA = 0.75
 // ink on the sheet belongs to a four-station branch. A band compresses every ink
 // into one narrow range instead, keeping their order so the real relationship
 // survives as a trace. Hue is untouched either way.
+const TEMPERED = { chroma: 0.58, band: [0.5, 0.62] as [number, number] }
 const TREATMENT: Record<Variant, { chroma: number; band?: [number, number] }> = {
-  named: { chroma: INK_CHROMA },
-  unnamed: { chroma: INK_CHROMA },
-  mono: { chroma: INK_CHROMA },
-  tempered: { chroma: 0.45, band: [0.5, 0.62] },
+  series: TEMPERED,
+  unnamed: TEMPERED,
+  mono: TEMPERED,
+  // Kept as the reference plate: the operator inks at full lightness, which is
+  // what the series is quieter than.
+  vivid: { chroma: INK_CHROMA },
 }
 
 type Oklab = { L: number; a: number; b: number }
@@ -565,7 +570,7 @@ function vividColor(lines: CityMap['lines']) {
   return best
 }
 
-export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
+export function buildStamp(slug: string, variant: Variant = 'series'): StampArt {
   const city = CITIES.find((entry) => entry.slug === slug)
   if (!city) throw new Error(`unknown city ${slug}`)
 
@@ -787,17 +792,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     glyphStroke: (GLYPH_STROKE * inked) / scale,
     stationCount: map.stations.length,
     lineCount: Object.values(map.lines).filter((line) => line.status === 'operational').length,
-    lines: Object.entries(map.lines)
-      .filter(([, line]) => line.status === 'operational')
-      .sort((a, b) => b[1].stations - a[1].stations)
-      .map(([name, line]) => ({
-        name: name.replace(/\s+line$/i, ''),
-        color: ink(line.color),
-        stations: line.stations,
-        // The swatch already says which colour it is. What a legend is for is
-        // where the line runs, which nothing else on the stamp states.
-        route: (map.termini[name] ?? []).join(' · '),
-      })),
+    interchangeCount: map.stations.filter((station) => station.interchange).length,
     denomination: DENOMINATION,
     issued: ISSUED,
     coordinates,

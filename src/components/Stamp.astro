@@ -7,7 +7,7 @@ type Props = {
   variant?: Variant
 }
 
-const { city, variant = 'named' } = Astro.props
+const { city, variant = 'series' } = Astro.props
 const art = buildStamp(city, variant)
 const { field, stamp, printed, cancel } = art
 const uid = `${art.slug}-${variant}`
@@ -22,27 +22,26 @@ const foilSpec = JSON.stringify({
   stamp,
 })
 
-// The panel's data block, on one baseline grid and spanning the full panel so
-// the counts land on the same edge everything else does.
+// The footer, on one baseline grid and spanning the full panel so everything
+// lands on the same two edges.
+//
+// There is no line table. A swatch key for nine lines never fit: the panel held
+// three rows, so the plate named Central and Harbour and summarised the seven that
+// carry 124 stations as "and 7 further lines". The map already names every terminus
+// and interchange it draws, which is the same information in the place you are
+// looking, so the footer states the totals and nothing else.
 const block = {
   left: printed.x + 26,
   right: printed.x + printed.width - 26,
-  route: printed.x + 152,
-  key: printed.y + printed.height - 158,
-  header: printed.y + printed.height - 118,
-  last: printed.y + printed.height - 36,
-  step: 24,
+  key: printed.y + printed.height - 74,
+  totals: printed.y + printed.height - 40,
 }
 
-// The table grows upward off its last row, and the zone above it belongs to the
-// schematic. Bengaluru's three lines fit; Mumbai's fourteen do not, so the
-// overflow is stated rather than clipped off the paper.
-const capacity = Math.floor((block.last - (block.header + 22)) / block.step) + 1
-const legend = art.lines.length > capacity ? art.lines.slice(0, capacity - 1) : art.lines
-const withheld = art.lines.length - legend.length
-const rowCount = legend.length + (withheld > 0 ? 1 : 0)
-const first = block.last - (rowCount - 1) * block.step
-if (withheld > 0) console.info(`[stamp] ${art.slug}: legend fits ${capacity}, ${withheld} line(s) summarised`)
+const totals = [
+  `${art.lineCount} ${art.lineCount === 1 ? 'LINE' : 'LINES'}`,
+  `${art.stationCount} STATIONS`,
+  `${art.interchangeCount} ${art.interchangeCount === 1 ? 'INTERCHANGE' : 'INTERCHANGES'}`,
+].join('  ·  ')
 
 // The title runs in the column left of the denomination and the foil star, and
 // is sized to fit it. The ratio is deliberately wider than this machine's thin
@@ -342,43 +341,11 @@ const mountStyle = [
 
     <text class="stamp-serial" x={block.right} y={block.key} text-anchor="end">{art.serial}</text>
 
-    <text class="stamp-column" x={block.right} y={block.header} text-anchor="end">STATIONS</text>
+    <text class="stamp-totals" x={block.left} y={block.totals}>{totals}</text>
+    <text class="stamp-grid-note" x={block.right} y={block.totals} text-anchor="end">
+      OCTILINEAR · 45°
+    </text>
 
-    {
-      legend.map((line, index) => (
-        <g transform={`translate(0 ${first + index * block.step})`}>
-          {/* One ink on the plate means the swatch keys nothing, and a coloured
-              one would key a colour the map does not print. The indent stays so
-              the table holds the same grid across every plate. */}
-          {variant !== 'mono' && (
-            <line
-              class="stamp-swatch"
-              x1={block.left}
-              y1="-4"
-              x2={block.left + 28}
-              y2="-4"
-              stroke={line.color}
-            />
-          )}
-          <text class="stamp-legend" x={block.left + 44} y="0">{line.name.toUpperCase()}</text>
-          <text class="stamp-route" x={block.route} y="0">{line.route.toUpperCase()}</text>
-          <text class="stamp-count" x={block.right} y="0" text-anchor="end">{line.stations}</text>
-        </g>
-      ))
-    }
-
-    {
-      withheld > 0 && (
-        <g transform={`translate(0 ${block.last})`}>
-          <text class="stamp-route" x={block.left + 44} y="0">
-            AND {withheld} FURTHER {withheld === 1 ? 'LINE' : 'LINES'}
-          </text>
-          <text class="stamp-count" x={block.right} y="0" text-anchor="end">
-            {art.lines.slice(legend.length).reduce((total, line) => total + line.stations, 0)}
-          </text>
-        </g>
-      )
-    }
     <text
       class="stamp-microtext"
       x={printed.x + 26}
@@ -636,39 +603,19 @@ const mountStyle = [
     opacity: 0.6;
   }
 
-  .stamp-swatch {
-    stroke-width: 9;
-    stroke-linecap: round;
-  }
-
-
-  .stamp-furniture .stamp-column {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.24em;
-    opacity: 0.6;
-  }
-
-  .stamp-furniture .stamp-legend {
-    font-size: 13px;
+  .stamp-furniture .stamp-totals {
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.16em;
-    opacity: 0.82;
-  }
-
-  .stamp-furniture .stamp-route {
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.07em;
-    opacity: 0.62;
-  }
-
-  .stamp-furniture .stamp-count {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
     font-variant-numeric: tabular-nums;
-    opacity: 0.82;
+    opacity: 0.8;
+  }
+
+  .stamp-furniture .stamp-grid-note {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    opacity: 0.5;
   }
 
   .stamp-furniture .stamp-serial {
