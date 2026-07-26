@@ -4,11 +4,6 @@
     "status": "operational",
     "stations": 51
   },
-  "Green Line": {
-    "color": "#00A650",
-    "status": "construction",
-    "stations": 33
-  },
   "Harbour Line": {
     "color": "#303888",
     "status": "operational",

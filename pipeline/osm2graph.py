@@ -300,6 +300,21 @@ def build(city):
     if not variants:
         raise SystemExit(f"no usable routes for {city}")
 
+    # A corridor nothing draws must not be laid out either. The stamp renders
+    # operational lines only, and Mumbai's Green Line put 31 stations and 32 edges
+    # into the graph that were placed, routed, and then discarded — while their
+    # presence raised Vikhroli and Bhandup to degree 4, which anchored them, which
+    # cut the Central Line's Ghatkopar to Thane run into three fragments that each
+    # got their own elbow and drew as a staircase. octi was also spending grid cells
+    # and congestion budget on them.
+    shelved = sorted(c for c in variants if status.get(c, "operational") != "operational")
+    for corridor in shelved:
+        del variants[corridor]
+    if shelved:
+        print(f"   shelved {len(shelved)} non-operational corridor(s): {', '.join(shelved)}")
+    if not variants:
+        raise SystemExit(f"no operational routes for {city}")
+
     lats = [s["pos"][1] for group in variants.values() for v in group for s in v["stops"]]
     to_xy = make_projector(sum(lats) / len(lats))
     registry = Registry(to_xy)
