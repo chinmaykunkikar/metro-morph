@@ -1,0 +1,428 @@
+---
+import type { StampArt } from '../lib/stamp'
+
+type Props = {
+  art: StampArt
+  uid: string
+  part: 'back' | 'front'
+}
+
+const { art, uid, part } = Astro.props
+const { stamp, printed } = art
+
+// The sheet is in two parts because the network is drawn between them: the paper
+// and the security tint belong under it, the printing and the cancel over it. Same
+// field coordinates as the network, so nothing has to be converted at the handoff.
+const block = {
+  left: printed.x + 26,
+  right: printed.x + printed.width - 26,
+  key: printed.y + printed.height - 74,
+  totals: printed.y + printed.height - 40,
+}
+
+const totals = [
+  `${art.lineCount} ${art.lineCount === 1 ? 'LINE' : 'LINES'}`,
+  `${art.stationCount} STATIONS`,
+  `${art.interchangeCount} ${art.interchangeCount === 1 ? 'INTERCHANGE' : 'INTERCHANGES'}`,
+].join('  ·  ')
+
+const TITLE_CEILING = 38
+const titleSize = Math.min(TITLE_CEILING, (printed.width - 126) / Math.max(art.network.length * 0.66, 1))
+
+const glyphKey = [
+  { radius: 8, label: 'INTERCHANGE' },
+  { radius: 4.5, label: 'TERMINUS' },
+]
+---
+
+{
+  part === 'back' && (
+    <g class="sheet-back">
+      <defs>
+        <filter id={`sheet-halo-${uid}`} x="-34%" y="-34%" width="168%" height="168%">
+          <feGaussianBlur stdDeviation="44" />
+        </filter>
+        <filter id={`sheet-soft-${uid}`} x="-24%" y="-24%" width="155%" height="155%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+        <clipPath id={`sheet-paper-${uid}`}>
+          <path d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
+        </clipPath>
+      </defs>
+
+      <path
+        class="sheet-glow"
+        d={art.perforation}
+        transform={`translate(${stamp.x} ${stamp.y})`}
+        filter={`url(#sheet-halo-${uid})`}
+      />
+      <!-- Cast onto the sheet behind, which is what stops the stamp reading as a
+           rectangle painted on the ground. -->
+      <path
+        class="sheet-cast"
+        d={art.perforation}
+        transform={`translate(${stamp.x + 4} ${stamp.y + 14})`}
+        filter={`url(#sheet-soft-${uid})`}
+      />
+      <path class="sheet-paper" d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
+      <rect class="sheet-base" x={printed.x} y={printed.y} width={printed.width} height={printed.height} />
+
+      <g clip-path={`url(#sheet-paper-${uid})`}>
+        <g class="sheet-contours" transform={art.diagramTransform}>
+          {
+            art.contours.map((contour) => (
+              <>
+                <path d={art.networkPath} stroke-width={contour.width} data-tone={contour.tone} />
+                <path
+                  d={art.networkPath}
+                  stroke-width={Math.max(1, contour.width - art.hairline)}
+                  data-tone="void"
+                />
+              </>
+            ))
+          }
+        </g>
+      </g>
+    </g>
+  )
+}
+
+{
+  part === 'front' && (
+    <g class="sheet-front">
+      <defs>
+        <clipPath id={`sheet-front-${uid}`}>
+          <path d={art.perforation} transform={`translate(${stamp.x} ${stamp.y})`} />
+        </clipPath>
+        <filter id={`sheet-grain-${uid}`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" seed="11" />
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0.8 0.5 0 -1.05" />
+        </filter>
+        <filter id={`sheet-tooth-${uid}`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" seed="29" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0.8 0.5 0 -1.05" />
+        </filter>
+        <pattern id={`sheet-latent-${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#e8e6e0" stroke-width="1.1" />
+        </pattern>
+        <linearGradient id={`sheet-ovi-${uid}`} data-ovi x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#5c5c66" />
+          <stop offset="0.45" stop-color="#c9c7c2" />
+          <stop offset="1" stop-color="#6d6a74" />
+        </linearGradient>
+        <path id={`sheet-arc-${uid}`} d={art.cancel.arc} />
+      </defs>
+
+      <g class="sheet-print" clip-path={`url(#sheet-front-${uid})`}>
+        <text class="sheet-country" x={printed.x + 26} y={printed.y + 50}>
+          भारत
+        </text>
+        <text class="sheet-latin" x={printed.x + 100} y={printed.y + 48}>
+          INDIA
+        </text>
+
+        <text class="sheet-title" x={printed.x + 26} y={printed.y + 128} font-size={titleSize}>
+          {art.network.toUpperCase()}
+        </text>
+        <text class="sheet-place" x={printed.x + 28} y={printed.y + 158}>
+          {art.name.toUpperCase()}
+        </text>
+
+        <text
+          class="sheet-value"
+          x={printed.x + printed.width - 26}
+          y={printed.y + 56}
+          text-anchor="end"
+          fill={`url(#sheet-ovi-${uid})`}
+        >
+          {art.denomination}
+        </text>
+        <path
+          class="sheet-star"
+          d={art.octagram}
+          fill={`url(#sheet-ovi-${uid})`}
+          transform={`translate(${printed.x + printed.width - 46} ${printed.y + 116}) scale(1.9)`}
+        />
+
+        <g class="sheet-key" transform={`translate(${block.left} ${block.key})`}>
+          {
+            glyphKey.map((glyph, index) => (
+              <>
+                <circle class="sheet-key-glyph" cx={index * 148 + 8} cy="-4" r={glyph.radius} />
+                <text class="sheet-key-label" x={index * 148 + 24} y="0">
+                  {glyph.label}
+                </text>
+              </>
+            ))
+          }
+        </g>
+
+        <text class="sheet-serial" x={block.right} y={block.key} text-anchor="end">
+          {art.serial}
+        </text>
+        <text class="sheet-totals" x={block.left} y={block.totals}>
+          {totals}
+        </text>
+        <text class="sheet-grid-note" x={block.right} y={block.totals} text-anchor="end">
+          OCTILINEAR · 45°
+        </text>
+
+        <rect
+          class="sheet-latent"
+          x={printed.x + printed.width - 92}
+          y={printed.y + printed.height - 92}
+          width="66"
+          height="66"
+          fill={`url(#sheet-latent-${uid})`}
+        />
+
+        <text
+          class="sheet-microtext"
+          x={printed.x + 26}
+          y={printed.y + printed.height - 12}
+          textLength={art.microtextWidth}
+          lengthAdjust="spacing"
+        >
+          {art.microtext}
+        </text>
+      </g>
+
+      <!-- The surround type, deliberately outside the paper clip: it is printed on
+           the sheet the stamp is mounted on, not on the stamp. Without it the left
+           half of the field is empty at the settle, and the composition the plate
+           is built around only exists once the stamp has something to sit against. -->
+      <g class="sheet-surround">
+        <text class="sheet-display" x="96" y="982">{art.name.toUpperCase()}</text>
+        <g class="sheet-notes">
+          <text x="96" y="152">{art.network.toUpperCase()}</text>
+          <text x="96" y="184">{art.stationCount} STATIONS · {art.lineCount} LINES</text>
+          <text x="96" y="216">{art.coordinates}</text>
+          <text x="96" y="248">OCTILINEAR GRID · 45° ONLY</text>
+          <text x="96" y="1182">PLATE A · SERIES</text>
+          <text class="sheet-edge-note" transform="translate(1958 1182) rotate(-90)">
+            INDIAN METRO SCHEMATICS · SERIES I
+          </text>
+        </g>
+      </g>
+
+      <g clip-path={`url(#sheet-front-${uid})`}>
+        <rect
+          class="sheet-tooth"
+          x={stamp.x}
+          y={stamp.y}
+          width={stamp.width}
+          height={stamp.height}
+          filter={`url(#sheet-tooth-${uid})`}
+        />
+        <rect
+          class="sheet-grain"
+          x={stamp.x}
+          y={stamp.y}
+          width={stamp.width}
+          height={stamp.height}
+          filter={`url(#sheet-grain-${uid})`}
+        />
+      </g>
+
+      <g class="sheet-cancel">
+        {art.cancel.killers.map((killer) => <path d={killer} />)}
+        <circle cx={art.cancel.x} cy={art.cancel.y} r={art.cancel.outer} />
+        <circle cx={art.cancel.x} cy={art.cancel.y} r={art.cancel.inner} />
+        <text class="sheet-cancel-arc">
+          <textPath href={`#sheet-arc-${uid}`} startOffset="50%" text-anchor="middle">
+            {art.name.toUpperCase()} G.P.O.
+          </textPath>
+        </text>
+        <text class="sheet-cancel-date" x={art.cancel.x} y={art.cancel.y + 12} text-anchor="middle">
+          26 · 01 · {art.issued}
+        </text>
+      </g>
+    </g>
+  )
+}
+
+<style>
+  .sheet-glow {
+    fill: var(--halo);
+    mix-blend-mode: screen;
+    opacity: 0.26;
+  }
+
+  .sheet-cast {
+    fill: #000000;
+    opacity: 0.72;
+  }
+
+  .sheet-paper {
+    fill: var(--paper);
+  }
+
+  .sheet-grain {
+    mix-blend-mode: screen;
+    opacity: 0.18;
+  }
+
+  .sheet-tooth {
+    mix-blend-mode: multiply;
+    opacity: 0.3;
+  }
+
+  .sheet-latent {
+    opacity: 0.11;
+  }
+
+  .sheet-base {
+    fill: var(--base);
+  }
+
+  .sheet-contours path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sheet-contours path[data-tone='0'] {
+    stroke: var(--tone-0);
+  }
+
+  .sheet-contours path[data-tone='1'] {
+    stroke: var(--tone-1);
+  }
+
+  .sheet-contours path[data-tone='void'] {
+    stroke: var(--base);
+  }
+
+  .sheet-print text {
+    fill: var(--ink);
+  }
+
+  .sheet-country {
+    font-family: var(--font-devanagari);
+    font-size: 25px;
+    font-weight: 400;
+  }
+
+  .sheet-latin {
+    font-size: 21px;
+    font-weight: 300;
+    letter-spacing: 0.32em;
+  }
+
+  .sheet-print .sheet-title {
+    font-weight: 200;
+    letter-spacing: 0.02em;
+    opacity: 0.92;
+  }
+
+  .sheet-print .sheet-place {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    opacity: 0.66;
+  }
+
+  .sheet-print .sheet-value {
+    font-size: 58px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .sheet-star {
+    opacity: 0.82;
+  }
+
+  .sheet-key-glyph {
+    fill: var(--base);
+    stroke: var(--ink);
+    stroke-width: 2;
+    opacity: 0.66;
+  }
+
+  .sheet-print .sheet-key-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    opacity: 0.6;
+  }
+
+  .sheet-print .sheet-totals {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+
+  .sheet-print .sheet-grid-note {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    opacity: 0.5;
+  }
+
+  .sheet-print .sheet-serial {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    opacity: 0.6;
+  }
+
+  .sheet-print .sheet-microtext {
+    font-size: 5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    opacity: 0.4;
+  }
+
+  .sheet-display {
+    fill: var(--ink);
+    font-size: 92px;
+    font-weight: 200;
+    letter-spacing: 0.01em;
+    opacity: 0.9;
+  }
+
+  .sheet-notes text {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    opacity: 0.66;
+  }
+
+  .sheet-edge-note {
+    opacity: 0.42;
+  }
+
+  .sheet-cancel path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.16;
+  }
+
+  .sheet-cancel circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    opacity: 0.2;
+  }
+
+  .sheet-cancel text {
+    fill: var(--ink);
+    opacity: 0.22;
+    font-weight: 500;
+  }
+
+  .sheet-cancel-arc {
+    font-size: 20px;
+    letter-spacing: 0.14em;
+  }
+
+  .sheet-cancel-date {
+    font-size: 22px;
+    letter-spacing: 0.06em;
+  }
+</style>

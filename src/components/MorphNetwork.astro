@@ -1,0 +1,155 @@
+---
+import { buildCity } from '../lib/layouts'
+import { buildStamp, seriesInk, curated } from '../lib/stamp'
+import { placeLabels, labelBox, LINE_HEIGHT, type Box, type PlacedLabel } from '../lib/labels'
+
+type Props = {
+  city: string
+  frame?: number
+  transform: string
+}
+
+const { city, frame = 0, transform } = Astro.props
+const map = buildCity(city)
+// The plate is where the morph ends, so its numbers are the reference here: the
+// same ink, the same band weight, the same glyph radii.
+const art = buildStamp(city)
+const ink = seriesInk(map)
+
+const path = (flat: number[]) => {
+  let d = `M${flat[0]} ${flat[1]}`
+  for (let i = 2; i < flat.length; i += 2) d += `L${flat[i]} ${flat[i + 1]}`
+  return d
+}
+
+// Curated, not exhaustive. Labelling all 185 stations put four hundred words over
+// a map the size of a postcard; these are the stops the plate names, so the same
+// places stay named the whole way through the morph.
+const named = curated(map, city)
+// Placed at the size they are drawn at. Reserving boxes measured at the library
+// default while rendering at art.labelSize meant every box was two and a half
+// times too small, so the placer thought Versova, Andheri and Gundavali all fitted
+// in the same corner.
+const type = { fontSize: art.labelSize, offset: art.labelSize + art.ringRadius }
+const boxes = (labels: PlacedLabel[]): Box[] => labels.map((label) => labelBox(label, type.fontSize))
+// The octilinear frame takes the plate's own labels rather than placing its own.
+// It is the same geometry at the same transform, so anything else would mean the
+// morph settling into something subtly unlike the stamp it claims to become: the
+// plate reserves its band corridors and seats 22 names, this placed 28 and read as
+// run-together where two stations sit close.
+const labelFrames = map.layouts.map((name, index) => {
+  if (name === 'octilinear') return art.labels
+  const majors = placeLabels(named.slice(0, 12), index, map.viewBox, type)
+  const rest = placeLabels(named.slice(12), index, map.viewBox, {
+    ...type,
+    reserved: boxes(majors.placed),
+  })
+  const retry = placeLabels([...majors.missing, ...rest.missing], index, map.viewBox, {
+    ...type,
+    reserved: [...boxes(majors.placed), ...boxes(rest.placed)],
+  })
+  return [...majors.placed, ...rest.placed, ...retry.placed]
+})
+
+const glyphs = map.stations
+  .map((station, index) => ({ station, index }))
+  .filter(({ station }) => station.interchange || station.degree === 1)
+
+const payload = JSON.stringify({
+  ribbons: map.ribbons.map((ribbon) => ribbon.frames.map((f) => f.map((v) => Math.round(v * 10) / 10))),
+  stations: glyphs.map(({ station }) => station.frames.map((f) => f.map((v) => Math.round(v * 10) / 10))),
+})
+
+---
+
+<g class="metro-network" data-city={map.city} data-frame={frame}>
+  <g class="metro-fit" data-morph-fit transform={transform}>
+    <g class="metro-casing">
+      {map.ribbons.map((ribbon) => <path d={path(ribbon.frames[frame])} stroke-width={art.casingWidth} />)}
+    </g>
+
+    <g class="metro-ribbons">
+      {
+        map.ribbons.map((ribbon) => (
+          <path
+            class="metro-line"
+            d={path(ribbon.frames[frame])}
+            stroke={ink(ribbon.color)}
+            stroke-width={art.bandWidth}
+            data-status={ribbon.status}
+          />
+        ))
+      }
+    </g>
+
+    <g class="metro-stations">
+      {
+        glyphs.map(({ station }) => (
+          <circle
+            class="metro-station"
+            cx={station.frames[frame][0]}
+            cy={station.frames[frame][1]}
+            r={station.interchange ? art.ringRadius : art.dotRadius}
+            stroke-width={art.glyphStroke * 1.4}
+          />
+        ))
+      }
+    </g>
+
+    {
+      labelFrames.map((set, index) => (
+        <g class="metro-labels" style={`opacity:${index === frame ? 1 : 0}`}>
+          {set.map((label) => (
+            <text x={label.x} y={label.y} text-anchor={label.anchor} font-size={art.labelSize}>
+              {label.lines.map((line, i) => (
+                <tspan x={label.x} dy={i === 0 ? 0 : art.labelSize * LINE_HEIGHT}>
+                  {line.toUpperCase()}
+                </tspan>
+              ))}
+            </text>
+          ))}
+        </g>
+      ))
+    }
+  </g>
+
+  <script type="application/json" set:html={payload} />
+</g>
+
+<style>
+  .metro-line,
+  .metro-casing path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The same device the plate uses: a casing in the panel colour under every band,
+     so a crossing reads as one line passing over another rather than as a join. */
+  .metro-casing path {
+    stroke: var(--base);
+  }
+
+  .metro-line[data-status='construction'] {
+    stroke-dasharray: 26 16;
+  }
+
+  .metro-station {
+    fill: var(--base);
+    stroke: var(--ink);
+  }
+
+  .metro-labels {
+    transition: opacity 140ms linear;
+  }
+
+  .metro-labels text {
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--base);
+    stroke-width: 3.2px;
+    stroke-linejoin: round;
+  }
+</style>

@@ -309,6 +309,34 @@ function fromOklab({ L, a, b }: Oklab) {
 // plate levels itself. A line under construction is remapped by the same ramp and
 // clamped to its ends instead of widening it: on Mumbai, one dashed future line
 // would otherwise set the range every operating line is compressed against.
+export function seriesInk(map: CityMap, variant: Variant = 'series') {
+  return inkPlate(map, variant)
+}
+
+/**
+ * The stops worth naming, in the order they should win a contested slot. Shared
+ * with the morph so the same stations are named at every stage of it, rather than
+ * the schematic curating itself and the geographic view labelling all 185.
+ */
+export function curated(map: CityMap, slug: string) {
+  const policy = LABEL_POLICY[slug] ?? {}
+  const promoted = new Set(policy.promote ?? [])
+  const suppressed = new Set(policy.suppress ?? [])
+  return map.stations
+    .filter(
+      (station) =>
+        !suppressed.has(station.label) &&
+        (promoted.has(station.label) || station.interchange || station.degree === 1),
+    )
+    .sort(
+      (a, b) =>
+        Number(promoted.has(b.label)) - Number(promoted.has(a.label)) ||
+        b.lines - a.lines ||
+        b.degree - a.degree ||
+        a.label.localeCompare(b.label),
+    )
+}
+
 function inkPlate(map: CityMap, variant: Variant) {
   const { chroma, band } = TREATMENT[variant]
   const inks = [
@@ -633,22 +661,7 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   // Trans-Harbour into Harbour leaves one line arriving on both sides of it, so
   // the interchange test correctly says it is a through station, and it is still
   // the one you would name in Navi Mumbai.
-  const policy = LABEL_POLICY[slug] ?? {}
-  const promoted = new Set(policy.promote ?? [])
-  const suppressed = new Set(policy.suppress ?? [])
-  const named = map.stations
-    .filter(
-      (station) =>
-        !suppressed.has(station.label) &&
-        (promoted.has(station.label) || station.interchange || station.degree === 1),
-    )
-    .sort(
-      (a, b) =>
-        Number(promoted.has(b.label)) - Number(promoted.has(a.label)) ||
-        b.lines - a.lines ||
-        b.degree - a.degree ||
-        a.label.localeCompare(b.label),
-    )
+  const named = curated(map, slug)
 
   const wide = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.5)
   const narrow = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.22)

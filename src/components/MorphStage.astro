@@ -1,106 +1,193 @@
 ---
-import MetroMap from './MetroMap.astro'
-import { GRIDS } from '../lib/layouts'
+import MorphNetwork from './MorphNetwork.astro'
+import StampSheet from './StampSheet.astro'
+import { buildCity } from '../lib/layouts'
+import { buildStamp } from '../lib/stamp'
+import { BEATS } from '../scripts/morph'
 
 type Props = {
   city: string
 }
 
 const { city } = Astro.props
-const beats = ['Geographic', ...GRIDS.map((g) => g[0].toUpperCase() + g.slice(1))]
+const map = buildCity(city)
+const art = buildStamp(city)
+const { field } = art
+const uid = `morph-${art.slug}`
+
+// Two transforms in one coordinate system, which is the whole trick. The stage fit
+// centres the network in the field while it is morphing; the plate fit is the exact
+// transform the stamp prints its diagram at. Interpolating between them lands the
+// schematic registered inside the panel, rather than cross-fading to a second copy
+// of itself and hoping the two line up.
+const STAGE_MARGIN = 96
+const [boxX, boxY, boxWidth, boxHeight] = map.viewBox.split(' ').map(Number)
+const cover = Math.min(
+  (field.width - STAGE_MARGIN * 2) / boxWidth,
+  (field.height - STAGE_MARGIN * 2) / boxHeight,
+)
+const stageFit = {
+  scale: cover,
+  tx: (field.width - boxWidth * cover) / 2 - boxX * cover,
+  ty: (field.height - boxHeight * cover) / 2 - boxY * cover,
+}
+const plateFit = { scale: art.diagram.scale, tx: art.diagram.tx, ty: art.diagram.ty }
+const stageTransform = `translate(${stageFit.tx.toFixed(2)} ${stageFit.ty.toFixed(2)}) scale(${stageFit.scale.toFixed(5)})`
+
+const stageStyle = [
+  `--ground:${art.ground}`,
+  `--paper:${art.paperTone}`,
+  `--base:${art.base}`,
+  `--halo:${art.halo}`,
+  `--ink:#e8e6e0`,
+  `--tone-0:${art.contourTones[0]}`,
+  `--tone-1:${art.contourTones[1]}`,
+  `--field-ratio:${field.width / field.height}`,
+  `--beats:${BEATS.length}`,
+].join(';')
 ---
 
-<section class="morph-stage" data-morph-stage style={`--beats:${beats.length}`}>
+<section class="morph" data-morph-stage style={stageStyle} data-fits={JSON.stringify({ stage: stageFit, plate: plateFit })}>
   <div class="morph-pin">
-    <div class="mx-auto w-full max-w-260 px-4">
-      <div class="rounded-3xl border border-rule bg-land p-3 md:p-5">
-        <MetroMap city={city} frame={0} interactive />
-      </div>
+    <svg
+      class="morph-field"
+      viewBox={`0 0 ${field.width} ${field.height}`}
+      data-morph-field
+      data-beat="0"
+      role="img"
+      aria-label={`${art.name} ${art.network}: the network redrawn from geography to an octilinear schematic and issued as a stamp`}
+    >
+      <rect class="morph-ground" width={field.width} height={field.height} />
+      <StampSheet art={art} uid={uid} part="back" />
+      <MorphNetwork city={city} frame={0} transform={stageTransform} />
+      <StampSheet art={art} uid={uid} part="front" />
+    </svg>
 
-      <div class="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Map layout">
-        {
-          beats.map((beat, index) => (
-            <button
-              type="button"
-              class="morph-dot"
-              data-beat={index}
-              role="tab"
-              aria-label={beat}
-              aria-selected={index === 0 ? 'true' : 'false'}
-            >
-              <span class="morph-dot-mark" />
-              <span class="morph-dot-text text-label">{beat}</span>
-            </button>
-          ))
-        }
-      </div>
-    </div>
+    <!-- A rule with a tick per beat, in the plate's own microtype. Pills with names
+         in them read as a form control; a scale reads as a measurement. -->
+    <nav class="morph-scale" aria-label="Layout">
+      {
+        BEATS.map((beat, index) => (
+          <button type="button" class="morph-tick" data-beat={index} aria-current={index === 0 ? 'true' : undefined}>
+            <span class="morph-tick-mark" />
+            <span class="morph-tick-name">{beat}</span>
+          </button>
+        ))
+      }
+    </nav>
   </div>
 </section>
 
 <style>
-  .morph-stage {
-    height: calc(var(--beats) * 92vh);
+  .morph {
+    background: var(--ground);
+    height: calc(var(--beats) * 100svh);
   }
 
   .morph-pin {
     position: sticky;
     top: 0;
-    display: flex;
-    min-height: 100svh;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    padding-block: 1.5rem;
+    gap: clamp(1rem, 3vw, 3rem);
+    min-height: 100svh;
+    padding: clamp(1rem, 3vw, 2.5rem);
   }
 
-  /* The map is a replaced element with an intrinsic ratio, so capping height
-     shrinks the width to match and keeps every terminus inside the pin. */
-  .morph-pin :global(.metro-map) {
+  .morph-field {
+    display: block;
     width: 100%;
-    height: auto;
-    max-height: calc(100svh - 9rem);
+    max-width: calc((100svh - 5rem) * var(--field-ratio));
+    aspect-ratio: var(--field-ratio);
     margin-inline: auto;
   }
 
-  .morph-dot {
+  .morph-ground {
+    fill: var(--ground);
+  }
+
+  .morph-field :global(.sheet-back),
+  .morph-field :global(.sheet-front) {
+    opacity: 0;
+  }
+
+  .morph-scale {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-left: 1px solid rgb(232 230 224 / 0.14);
+  }
+
+  .morph-tick {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-rule);
-    background: var(--color-land);
-    padding: 0.4rem 0.75rem;
+    gap: 0.75rem;
+    border: 0;
+    background: none;
+    padding: 0.75rem 0 0.75rem 0.75rem;
     cursor: pointer;
-    color: var(--color-ink-muted);
-    transition:
-      color 160ms ease,
-      border-color 160ms ease;
+    color: var(--ink);
+    opacity: 0.3;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .morph-dot[aria-selected='true'] {
-    color: var(--color-ink);
-    border-color: var(--color-ink);
+  .morph-tick:hover,
+  .morph-tick:focus-visible {
+    opacity: 0.6;
   }
 
-  .morph-dot-mark {
+  .morph-tick[aria-current='true'] {
+    opacity: 1;
+  }
+
+  /* Drawn at full length and scaled down, so the tick grows without the row
+     re-laying out on every beat. */
+  .morph-tick-mark {
     display: block;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
+    width: 2.25rem;
+    height: 1px;
     background: currentColor;
+    transform: scaleX(0.55);
+    transform-origin: left center;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  @media (max-width: 640px) {
-    .morph-stage {
-      height: calc(var(--beats) * 70vh);
+  .morph-tick[aria-current='true'] .morph-tick-mark {
+    transform: scaleX(1);
+  }
+
+  .morph-tick-name {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .morph-pin {
+      grid-template-columns: 1fr;
+      align-content: center;
     }
 
-    .morph-dot-text {
+    .morph-scale {
+      flex-direction: row;
+      border-left: 0;
+      border-top: 1px solid rgb(232 230 224 / 0.14);
+      justify-content: center;
+    }
+
+    .morph-tick-name {
       display: none;
     }
   }
 
+  /* The morph is the content, so it cannot be gated on scrolling. Without motion the
+     stage stops being tall, the pin stops being sticky, and the ticks become the way
+     through it. */
   @media (prefers-reduced-motion: reduce) {
-    .morph-stage {
+    .morph {
       height: auto;
     }
 
@@ -114,63 +201,64 @@ const beats = ['Geographic', ...GRIDS.map((g) => g[0].toUpperCase() + g.slice(1)
 <script>
   import { mountMorph } from '../scripts/morph'
 
-  const stages = document.querySelectorAll<HTMLElement>('[data-morph-stage]')
+  document.querySelectorAll<HTMLElement>('[data-morph-stage]').forEach((stage) => {
+    const svg = stage.querySelector<SVGSVGElement>('[data-morph-field]')
+    if (!svg || !stage.dataset.fits) return
 
-  stages.forEach((stage) => {
-    const svg = stage.querySelector<SVGSVGElement>('svg.metro-map')
-    if (!svg) return
-
-    const morph = mountMorph(svg)
+    const fits = JSON.parse(stage.dataset.fits)
+    const morph = mountMorph(svg, fits.stage, fits.plate)
     if (!morph) return
 
-    const dots = Array.from(stage.querySelectorAll<HTMLButtonElement>('.morph-dot'))
+    const ticks = Array.from(stage.querySelectorAll<HTMLButtonElement>('.morph-tick'))
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let target: number | null = null
-    let ticking = false
+    let pinned: number | null = null
+    let queued = false
 
-    const markDots = (frame: number) => {
-      dots.forEach((dot, index) => dot.setAttribute('aria-selected', index === frame ? 'true' : 'false'))
+    const mark = (beat: number) => {
+      ticks.forEach((tick, index) => {
+        if (index === beat) tick.setAttribute('aria-current', 'true')
+        else tick.removeAttribute('aria-current')
+      })
     }
 
     const draw = () => {
-      ticking = false
-      if (target !== null) {
-        morph.render(target)
-        markDots(Math.round(target))
+      queued = false
+      if (pinned !== null) {
+        morph.render(pinned)
+        mark(pinned)
         return
       }
-      const rect = stage.getBoundingClientRect()
       const travel = stage.offsetHeight - window.innerHeight
-      const progress = travel <= 0 ? 0 : Math.max(0, Math.min(1, -rect.top / travel))
-      const position = progress * (morph.frameCount - 1)
-      morph.render(position)
-      markDots(Math.round(position))
+      const scrolled = -stage.getBoundingClientRect().top
+      const progress = travel <= 0 ? 0 : Math.max(0, Math.min(1, scrolled / travel))
+      morph.render(progress * (morph.stops - 1))
+      mark(Number(svg.dataset.beat ?? 0))
     }
 
     const request = () => {
-      if (ticking) return
-      ticking = true
+      if (queued) return
+      queued = true
       requestAnimationFrame(draw)
     }
 
-    dots.forEach((dot, index) => {
-      dot.addEventListener('click', () => {
+    ticks.forEach((tick, index) => {
+      tick.addEventListener('click', () => {
         if (reduced.matches) {
-          target = index
+          pinned = index
           request()
           return
         }
-        target = null
+        pinned = null
         const travel = stage.offsetHeight - window.innerHeight
-        const ratio = index / (morph.frameCount - 1)
-        window.scrollTo({ top: stage.offsetTop + travel * ratio, behavior: 'smooth' })
+        window.scrollTo({
+          top: stage.offsetTop + (travel * index) / (morph.stops - 1),
+          behavior: 'smooth',
+        })
       })
     })
 
-    if (reduced.matches) {
-      target = 0
-      request()
-    } else {
+    if (reduced.matches) pinned = 0
+    else {
       window.addEventListener('scroll', request, { passive: true })
       window.addEventListener('resize', request)
     }
