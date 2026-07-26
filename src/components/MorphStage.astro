@@ -79,8 +79,10 @@ const stageStyle = [
 </section>
 
 <style>
+  /* No background here. The page paints the ground and the svg carries its own rect,
+     which the screen blend on the glow needs an opaque backdrop for; a third
+     declaration on the section was one more place for the same colour to drift. */
   .morph {
-    background: var(--ground);
     height: calc(var(--beats) * 100svh);
   }
 
@@ -211,8 +213,24 @@ const stageStyle = [
 
     const ticks = Array.from(stage.querySelectorAll<HTMLButtonElement>('.morph-tick'))
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    // The morph is damped against the scroll rather than pinned to it. A wheel
+    // notch is a large discrete jump, and reading the position straight off the
+    // scrollbar stepped the geometry from one place to another with nothing in
+    // between, which on a thing whose whole subject is the transition is the one
+    // part you must not skip. This chases the scroll instead and keeps drawing
+    // after it stops.
+    //
+    // Exponential decay over elapsed time, not a fixed fraction per frame: a
+    // fraction per frame is a different curve at 60Hz and at 120Hz, so the weight
+    // of it would depend on the monitor.
+    const DECAY = 9
+    const SETTLED = 0.0004
+
     let pinned: number | null = null
-    let queued = false
+    let shown = 0
+    let last = 0
+    let running = 0
 
     const mark = (beat: number) => {
       ticks.forEach((tick, index) => {
@@ -221,24 +239,36 @@ const stageStyle = [
       })
     }
 
-    const draw = () => {
-      queued = false
-      if (pinned !== null) {
-        morph.render(pinned)
-        mark(pinned)
-        return
-      }
+    const target = () => {
+      if (pinned !== null) return pinned
       const travel = stage.offsetHeight - window.innerHeight
       const scrolled = -stage.getBoundingClientRect().top
       const progress = travel <= 0 ? 0 : Math.max(0, Math.min(1, scrolled / travel))
-      morph.render(progress * (morph.stops - 1))
+      return progress * (morph.stops - 1)
+    }
+
+    const draw = (now: number) => {
+      const elapsed = Math.min((now - last) / 1000, 0.05)
+      last = now
+      const want = target()
+      const distance = want - shown
+
+      if (reduced.matches || Math.abs(distance) < SETTLED) {
+        shown = want
+        running = 0
+      } else {
+        shown += distance * (1 - Math.exp(-DECAY * elapsed))
+        running = requestAnimationFrame(draw)
+      }
+
+      morph.render(shown)
       mark(Number(svg.dataset.beat ?? 0))
     }
 
     const request = () => {
-      if (queued) return
-      queued = true
-      requestAnimationFrame(draw)
+      if (running) return
+      last = performance.now()
+      running = requestAnimationFrame(draw)
     }
 
     ticks.forEach((tick, index) => {
@@ -254,6 +284,9 @@ const stageStyle = [
           top: stage.offsetTop + (travel * index) / (morph.stops - 1),
           behavior: 'smooth',
         })
+        // The loop may have settled, and a programmatic scroll can land its first
+        // event a frame later; starting it here means the chase never begins late.
+        request()
       })
     })
 
