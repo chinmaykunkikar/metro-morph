@@ -64,7 +64,33 @@ const MAJOR_LABELS = 12
 // Named stops are a curation, not a derivation. Promoted stations are labelled
 // even when the topology says they are ordinary, and get first refusal at a slot;
 // suppressed ones keep their glyph and lose their name.
-const LABEL_POLICY: Record<string, { promote?: string[]; suppress?: string[] }> = {
+//
+// `keep` replaces the topological rule outright, in its own order. Past a certain
+// size "every interchange and every terminus" stops being a curation: Delhi has 43
+// of them, only 19 fit, and which 19 was decided by where the diagram happened to
+// have room — so Madhuban Chowk and Dhansa Bus Stand were printed while Rajiv
+// Chowk, Kashmere Gate and Central Secretariat were dropped. A list puts the
+// famous stops first and lets the placer drop from the bottom.
+//
+// Kashmere Gate is listed first and still does not print. It is the one station
+// where three lines meet, so its own bands and glyphs fill every slot in both
+// rings, and its name is eight times the station spacing at the scale a landscape
+// network gets inside a portrait panel. It stays at the top of the list because
+// that is the editorial intent; what it needs is a bigger diagram, not a longer
+// list.
+const LABEL_POLICY: Record<string, { keep?: string[]; promote?: string[]; suppress?: string[] }> = {
+  delhi: {
+    keep: [
+      'Kashmere Gate',
+      'New Delhi',
+      'Rajiv Chowk',
+      'Central Secretariat',
+      'Kalkaji Mandir',
+      'Hauz Khas',
+      'Botanical Garden',
+      'Dwarka Sector 21',
+    ],
+  },
   mumbai: {
     promote: ['Thane', 'Vashi'],
     suppress: [
@@ -84,6 +110,12 @@ const LABEL_POLICY: Record<string, { promote?: string[]; suppress?: string[] }> 
     ],
   },
 }
+// Names may run off the printed panel onto the paper margin, which is where the
+// room is, but they have to clear the teeth: the label group is clipped by the
+// perforation itself, and a bite reaches PERF_RADIUS plus its jitter inward. At the
+// 14 this used to be, Delhi's Botanical Garden passed the frame test and then had
+// its last letter eaten by a scallop.
+const LABEL_BLEED = PERF_RADIUS + PERF_JITTER + 8
 const RING_RADIUS = 8
 const DOT_RADIUS = 4.5
 const GLYPH_STROKE = 2
@@ -320,6 +352,18 @@ export function seriesInk(map: CityMap, variant: Variant = 'series') {
  */
 export function curated(map: CityMap, slug: string) {
   const policy = LABEL_POLICY[slug] ?? {}
+  if (policy.keep) {
+    const rank = new Map(policy.keep.map((name, index) => [name, index]))
+    const kept = map.stations.filter((station) => rank.has(station.label))
+    // A name that matches nothing is a typo or a station OSM calls something else,
+    // and it fails by quietly printing one fewer label than intended.
+    if (kept.length < rank.size) {
+      const found = new Set(kept.map((station) => station.label))
+      const absent = policy.keep.filter((name) => !found.has(name))
+      console.info(`[stamp] ${slug}: kept label(s) matching no station: ${absent.join(', ')}`)
+    }
+    return kept.sort((a, b) => rank.get(a.label)! - rank.get(b.label)!)
+  }
   const promoted = new Set(policy.promote ?? [])
   const suppressed = new Set(policy.suppress ?? [])
   return map.stations
@@ -645,10 +689,10 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   const ty = zone.y + (zone.height - bounds.height * scale) * DIAGRAM_BIAS_Y - bounds.y * scale
 
   const labelViewBox = [
-    (STAMP.x + 14 - tx) / scale,
-    (STAMP.y + 14 - ty) / scale,
-    (STAMP.width - 28) / scale,
-    (STAMP.height - 28) / scale,
+    (STAMP.x + LABEL_BLEED - tx) / scale,
+    (STAMP.y + LABEL_BLEED - ty) / scale,
+    (STAMP.width - LABEL_BLEED * 2) / scale,
+    (STAMP.height - LABEL_BLEED * 2) / scale,
   ].join(' ')
 
   const type = { fontSize: LABEL_SIZE / scale, offset: (LABEL_SIZE + RING_RADIUS) / scale }
@@ -665,23 +709,38 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
 
   const wide = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.5)
   const narrow = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.22)
+
+  // The glyphs are hard at every strictness, including where the bands are soft. A
+  // name may be printed over a line, because the knockout cuts a clean gap in it and
+  // the line continues out the other side; printed over a ring it eats an arc out of
+  // it, and a broken interchange ring reads as a fault in the printing rather than
+  // as a name crossing a route.
+  const marked = (RING_RADIUS * inked + GLYPH_STROKE) / scale
+  const glyphs: Box[] = map.stations
+    .filter((station) => station.interchange || station.degree === 1)
+    .map((station) => {
+      const [x, y] = station.frames[OCTILINEAR]
+      return { left: x - marked, right: x + marked, top: y - marked, bottom: y + marked }
+    })
   const boxes = (labels: PlacedLabel[]) => labels.map((label) => labelBox(label, type.fontSize))
 
   // The busiest nodes are the hardest to label, because their own bands radiate
   // in every direction and block all eight slots. Dadar has six edges, so it lost
   // its name to Kashigaon while ranking far above it. They get first refusal, and
   // against the narrow corridors, since a name reads through a band's halo.
+  const editorial = LABEL_POLICY[slug]?.keep !== undefined
   const majors = placeLabels(named.slice(0, MAJOR_LABELS), OCTILINEAR, labelViewBox, {
     ...type,
-    reserved: narrow,
+    reserved: editorial ? glyphs : [...narrow, ...glyphs],
+    soft: editorial ? narrow : undefined,
   })
   const rest = placeLabels(named.slice(MAJOR_LABELS), OCTILINEAR, labelViewBox, {
     ...type,
-    reserved: [...boxes(majors.placed), ...wide],
+    reserved: [...boxes(majors.placed), ...wide, ...glyphs],
   })
   const retry = placeLabels([...majors.missing, ...rest.missing], OCTILINEAR, labelViewBox, {
     ...type,
-    reserved: [...boxes(majors.placed), ...boxes(rest.placed), ...narrow],
+    reserved: [...boxes(majors.placed), ...boxes(rest.placed), ...narrow, ...glyphs],
   })
   const placed = [...majors.placed, ...rest.placed, ...retry.placed]
   if (retry.dropped > 0) console.info(`[stamp] ${slug}: ${retry.dropped} label(s) had no free slot`)

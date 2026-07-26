@@ -1,6 +1,6 @@
 ---
 import { buildStamp, PLATE, type Variant } from '../lib/stamp'
-import { LINE_HEIGHT } from '../lib/labels'
+import { KNOCKOUT, LINE_HEIGHT } from '../lib/labels'
 
 type Props = {
   city: string
@@ -278,7 +278,7 @@ const mountStyle = [
             y={label.y}
             text-anchor={label.anchor}
             font-size={art.labelSize}
-            stroke-width={art.labelSize * 0.3}
+            stroke-width={art.labelSize * KNOCKOUT}
           >
             {
               label.lines.map((line, index) => (

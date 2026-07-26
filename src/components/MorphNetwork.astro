@@ -1,7 +1,7 @@
 ---
 import { buildCity } from '../lib/layouts'
 import { buildStamp, seriesInk, curated } from '../lib/stamp'
-import { placeLabels, labelBox, LINE_HEIGHT, type Box, type PlacedLabel } from '../lib/labels'
+import { placeLabels, labelBox, KNOCKOUT, LINE_HEIGHT, type Box, type PlacedLabel } from '../lib/labels'
 
 type Props = {
   city: string
@@ -100,7 +100,13 @@ const payload = JSON.stringify({
       labelFrames.map((set, index) => (
         <g class="metro-labels" style={`opacity:${index === frame ? 1 : 0}`}>
           {set.map((label) => (
-            <text x={label.x} y={label.y} text-anchor={label.anchor} font-size={art.labelSize}>
+            <text
+              x={label.x}
+              y={label.y}
+              text-anchor={label.anchor}
+              font-size={art.labelSize}
+              stroke-width={art.labelSize * KNOCKOUT}
+            >
               {label.lines.map((line, i) => (
                 <tspan x={label.x} dy={i === 0 ? 0 : art.labelSize * LINE_HEIGHT}>
                   {line.toUpperCase()}
@@ -149,7 +155,6 @@ const payload = JSON.stringify({
     fill: var(--ink);
     paint-order: stroke;
     stroke: var(--base);
-    stroke-width: 3.2px;
     stroke-linejoin: round;
   }
 </style>
