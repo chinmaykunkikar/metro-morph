@@ -1,5 +1,6 @@
 import { GRIDS, buildCity, pick, type CityMap } from './layouts'
 import { placeLabels, labelBox, type Box, type PlacedLabel } from './labels'
+import { separate } from './separate'
 import { CITIES } from './cities'
 
 const OCTILINEAR = GRIDS.indexOf('octilinear') + 1
@@ -674,14 +675,30 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     entry.runs.push(simplify(ribbon.frames[OCTILINEAR], SIMPLIFY_EPSILON))
     grouped.set(key, entry)
   }
-  const bands = [...grouped.values()].flatMap((entry) =>
-    chain(entry.runs).map((run) => ({
-      d: toPath(run),
-      color: ink(entry.color),
-      status: entry.status,
-      ...plateShift(entry.color),
-    })),
+  // Separated at the casing width, so the two bands end up touching casings rather
+  // than overlapping ink: the same spacing a shared corridor gets from BAND_GAP.
+  const casing = (band + CASING_EXTRA * inked) / scale
+  const joined = [...grouped.entries()].flatMap(([key, entry]) =>
+    chain(entry.runs).map((points) => ({ line: key, points, entry })),
   )
+  // Detected at the band width and moved by the casing width. Detecting at the
+  // casing width instead would flag the shared corridors layouts.ts has already
+  // spaced by BAND_GAP and pull them apart a second time.
+  const apart = separate(
+    joined.map(({ line, points }) => ({ line, points })),
+    band / scale,
+    casing,
+  )
+  if (apart.moved > 0) {
+    const note = apart.stuck > 0 ? `, ${apart.stuck} with no room to move` : ''
+    console.info(`[stamp] ${slug}: separated ${apart.moved} buried run(s)${note}`)
+  }
+  const bands = joined.map(({ entry }, index) => ({
+    d: toPath(apart.runs[index]),
+    color: ink(entry.color),
+    status: entry.status,
+    ...plateShift(entry.color),
+  }))
 
   const centre = graphCentre(slug)
   const coordinates = `${centre.lat.degrees}°${String(centre.lat.minutes).padStart(2, '0')}′${centre.lat.hemisphere} · ${centre.lon.degrees}°${String(centre.lon.minutes).padStart(2, '0')}′${centre.lon.hemisphere}`
@@ -763,7 +780,7 @@ export function buildStamp(slug: string, variant: Variant = 'named'): StampArt {
     // scale. Stays under layouts.ts BAND_GAP for Bengaluru because no two lines
     // share track there; Mumbai's shared corridors need the gap raised first.
     bandWidth: band / scale,
-    casingWidth: (band + CASING_EXTRA * inked) / scale,
+    casingWidth: casing,
     labelSize: LABEL_SIZE / scale,
     ringRadius: (RING_RADIUS * inked) / scale,
     dotRadius: (DOT_RADIUS * inked) / scale,
