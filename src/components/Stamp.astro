@@ -101,8 +101,10 @@ const mountStyle = [
         <feGaussianBlur stdDeviation="16" />
       </filter>
 
-      <filter id={`halo-${uid}`} x="-34%" y="-34%" width="168%" height="168%">
-        <feGaussianBlur stdDeviation="44" />
+      <!-- Fades out inside the field. At 44 the spread carried past the mount, which
+           has to clip, and a clipped blur leaves a hard one-level band behind. -->
+      <filter id={`halo-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="30" />
       </filter>
     </defs>
 

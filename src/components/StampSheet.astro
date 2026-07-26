@@ -39,8 +39,13 @@ const glyphKey = [
   part === 'back' && (
     <g class="sheet-back">
       <defs>
-        <filter id={`sheet-halo-${uid}`} x="-34%" y="-34%" width="168%" height="168%">
-          <feGaussianBlur stdDeviation="44" />
+        <!-- 30, not 44. The stamp clears the top of the field by 92 units and the
+             bottom by 105, and a 44 blur carries further than that, so the glow was
+             being sliced off square at the edge of the svg. One level of difference
+             reads as nothing across a gradient and as a visible band at a hard
+             edge, which is exactly what a clipped blur leaves behind. -->
+        <filter id={`sheet-halo-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="30" />
         </filter>
         <filter id={`sheet-soft-${uid}`} x="-24%" y="-24%" width="155%" height="155%">
           <feGaussianBlur stdDeviation="16" />
