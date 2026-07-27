@@ -39,7 +39,7 @@ type Feature = {
   properties: Record<string, any>
 }
 
-const geoFiles = import.meta.glob<{ features: Feature[] }>('../../data/out/*-warped.json', { eager: true })
+const geoFiles = import.meta.glob<{ features: Feature[] }>('../../data/out/*-geo.json', { eager: true })
 const layoutFiles = import.meta.glob<{ features: Feature[] }>('../../data/out/*-layout.json', { eager: true })
 const lineFiles = import.meta.glob<Record<string, any>>('../../data/out/*-lines.json', { eager: true })
 
@@ -291,7 +291,7 @@ function offsetPolyline(points: Point[], distance: number): Point[] {
 export function buildCity(city: string): CityMap {
   const lines = pick(lineFiles, `${city}-lines.json`) as CityMap['lines']
   const sources = [
-    split(pick(geoFiles, `${city}-warped.json`)),
+    split(pick(geoFiles, `${city}-geo.json`)),
     ...GRIDS.map((grid) => split(pick(layoutFiles, `${city}-${grid}-layout.json`))),
   ]
 

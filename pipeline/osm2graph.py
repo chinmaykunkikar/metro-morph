@@ -267,6 +267,7 @@ def collect_variants(city, elements):
 
     variants = {}
     status = {}
+    modes = {}
     skipped = set()
     for rel in relations:
         key = corridor_key(city, rel["tags"])
@@ -275,6 +276,11 @@ def collect_variants(city, elements):
             continue
         under_construction = "construction" in rel["tags"]
         status[key] = status.get(key, True) and under_construction
+        # Kept because station spacing is a property of the mode, and spacing.py
+        # levels each mode's pitch separately: a suburban line stops every two
+        # kilometres and a metro line every one, and the printed map draws metro
+        # ticks visibly closer together rather than levelling all of them together.
+        modes[key] = "metro" if rel["tags"].get("route") == "subway" else "suburban"
         stops = []
         for m in rel.get("members", []):
             if m["type"] != "node" or not m.get("role", "").startswith("stop"):
@@ -299,11 +305,12 @@ def collect_variants(city, elements):
         if len(stops) >= 2 and ways:
             variants.setdefault(mono["corridor"], []).append({"stops": stops, "ways": ways})
             status[mono["corridor"]] = False
+            modes[mono["corridor"]] = "metro"
             print(f"   synthesised {mono['corridor']} from {len(stops)} stations / {len(ways)} ways")
 
     if skipped:
         print(f"   skipped {len(skipped)} unlisted routes: {', '.join(sorted(skipped)[:6])}")
-    return variants, {k: ("construction" if v else "operational") for k, v in status.items()}
+    return variants, {k: ("construction" if v else "operational") for k, v in status.items()}, modes
 
 
 def build(city):
@@ -314,7 +321,7 @@ def build(city):
         raise SystemExit(f"no line colour table for {city}")
 
     elements = json.loads(src.read_text())["elements"]
-    variants, status = collect_variants(city, elements)
+    variants, status, modes = collect_variants(city, elements)
     if not variants:
         raise SystemExit(f"no usable routes for {city}")
 
@@ -415,6 +422,7 @@ def build(city):
         corridor: {
             "color": f"#{CITY_LINES[city][corridor]}",
             "status": status.get(corridor, "operational"),
+            "mode": modes.get(corridor, "metro"),
             "stations": sum(1 for s in registry.stations if corridor in s["lines"]),
         }
         for corridor in sorted(corridor_edges)

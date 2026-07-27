@@ -2,16 +2,19 @@
   "Green Line": {
     "color": "#56B148",
     "status": "operational",
+    "mode": "metro",
     "stations": 32
   },
   "Purple Line": {
     "color": "#AA55A1",
     "status": "operational",
+    "mode": "metro",
     "stations": 37
   },
   "Yellow Line": {
     "color": "#F8D731",
     "status": "operational",
+    "mode": "metro",
     "stations": 16
   }
 }
