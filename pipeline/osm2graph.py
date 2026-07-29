@@ -32,13 +32,20 @@ CITY_LINES = {
         "Grey Line": "838996",
         "Airport Express Line": "FF8C00",
     },
+    # Mumbai colours follow the MMR Rail Map artwork, not OSM. OSM tags Western
+    # yellow (#EBCF1F) and the raw pipeline had orange for Western, red for Central
+    # and navy for Harbour — a palette no rider sees on the platform. The MMR
+    # printed map uses green / orange / red for the three suburban lines, cyan for
+    # Trans-Harbour (aliased into Harbour anyway), grey for Vasai and magenta for
+    # Nerul-Uran, all of which are far more distinguishable in the ortholinear
+    # frame where Western and Central run parallel down the island.
     "mumbai": {
-        "Western Line": "F07020",
-        "Central Line": "FF0000",
-        "Harbour Line": "303888",
-        "Trans-Harbour Line": "4B0082",
-        "Vasai Road-Diva Line": "B82880",
-        "Nerul-Uran line": "F0D808",
+        "Western Line": "009D4B",
+        "Central Line": "F37021",
+        "Harbour Line": "ED1C24",
+        "Trans-Harbour Line": "00B7EF",
+        "Vasai Road-Diva Line": "808080",
+        "Nerul-Uran line": "EC008C",
         "Green Line": "00A650",
         "Line 1": "00A0E3",
         "Line 2": "F5C518",

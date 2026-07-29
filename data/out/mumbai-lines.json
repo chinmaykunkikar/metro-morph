@@ -1,12 +1,12 @@
 {
   "Central Line": {
-    "color": "#FF0000",
+    "color": "#F37021",
     "status": "operational",
     "mode": "suburban",
     "stations": 51
   },
   "Harbour Line": {
-    "color": "#303888",
+    "color": "#ED1C24",
     "status": "operational",
     "mode": "suburban",
     "stations": 42
@@ -36,19 +36,19 @@
     "stations": 17
   },
   "Nerul-Uran line": {
-    "color": "#F0D808",
+    "color": "#EC008C",
     "status": "operational",
     "mode": "suburban",
     "stations": 9
   },
   "Vasai Road-Diva Line": {
-    "color": "#B82880",
+    "color": "#808080",
     "status": "operational",
     "mode": "suburban",
     "stations": 8
   },
   "Western Line": {
-    "color": "#F07020",
+    "color": "#009D4B",
     "status": "operational",
     "mode": "suburban",
     "stations": 29
