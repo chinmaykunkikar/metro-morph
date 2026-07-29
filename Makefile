@@ -20,7 +20,7 @@ octi:
 	./pipeline/run_octi.sh $(CITY)
 
 preview:
-	$(PY) pipeline/preview.py $(OUT)/$(CITY)-warped.json $(OUT)/$(CITY)-geographic.svg "$(CITY) — geographic"
+	$(PY) pipeline/preview.py $(OUT)/$(CITY)-geo.json $(OUT)/$(CITY)-geographic.svg "$(CITY) — geographic"
 	@for g in $(GRIDS); do \
 		if [ -s "$(OUT)/$(CITY)-$$g-layout.json" ]; then \
 			$(PY) pipeline/preview.py "$(OUT)/$(CITY)-$$g-layout.json" "$(OUT)/$(CITY)-$$g.svg" "$(CITY) — $$g"; \
