@@ -107,6 +107,12 @@ const LABEL_POLICY: Record<string, { keep?: string[]; promote?: string[]; suppre
       'Jogeshwari',
       'Uran',
       'Nerul',
+      // Collides with Dadar on every frame of the morph, and Dadar is the more
+      // recognisable stop by far. Same story for the other two: the losing name
+      // sits within one label box of an interchange the reader already knows.
+      'Vadala Road',
+      'Diamond Garden',
+      'Mandale',
     ],
   },
 }
@@ -379,6 +385,40 @@ export function curated(map: CityMap, slug: string) {
         b.degree - a.degree ||
         a.label.localeCompare(b.label),
     )
+}
+
+/**
+ * The furniture around the schematic — the four anchor points inside the panel,
+ * the totals string across the footer, the title's ceiling and the ring key. Both
+ * the live stamp component and the sheet used underneath the morph render the same
+ * thing at these coordinates, so it is derived once here rather than typed twice.
+ */
+export function furniture(art: StampArt) {
+  const { printed } = art
+  const block = {
+    left: printed.x + 26,
+    right: printed.x + printed.width - 26,
+    key: printed.y + printed.height - 74,
+    totals: printed.y + printed.height - 40,
+  }
+  const totals = [
+    `${art.lineCount} ${art.lineCount === 1 ? 'LINE' : 'LINES'}`,
+    `${art.stationCount} STATIONS`,
+    `${art.interchangeCount} ${art.interchangeCount === 1 ? 'INTERCHANGE' : 'INTERCHANGES'}`,
+  ].join('  ·  ')
+  // The title runs in the column left of the denomination and the foil star, and
+  // is sized to fit it. The ratio is deliberately wider than this machine's thin
+  // face measures, so a host that resolves a heavier fallback still clears.
+  const titleCeiling = 38
+  const titleColumn = printed.width - 126
+  const titleSize = Math.min(titleCeiling, titleColumn / Math.max(art.network.length * 0.66, 1))
+  // Keys the notation the diagram actually uses: the two ring sizes drawn on the
+  // schematic, at the sizes they are drawn.
+  const glyphKey = [
+    { radius: 8, label: 'INTERCHANGE' as const },
+    { radius: 4.5, label: 'TERMINUS' as const },
+  ]
+  return { block, totals, titleSize, glyphKey }
 }
 
 function inkPlate(map: CityMap, variant: Variant) {

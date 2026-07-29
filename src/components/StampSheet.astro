@@ -1,5 +1,5 @@
 ---
-import type { StampArt } from '../lib/stamp'
+import { furniture, type StampArt } from '../lib/stamp'
 
 type Props = {
   art: StampArt
@@ -13,26 +13,7 @@ const { stamp, printed } = art
 // The sheet is in two parts because the network is drawn between them: the paper
 // and the security tint belong under it, the printing and the cancel over it. Same
 // field coordinates as the network, so nothing has to be converted at the handoff.
-const block = {
-  left: printed.x + 26,
-  right: printed.x + printed.width - 26,
-  key: printed.y + printed.height - 74,
-  totals: printed.y + printed.height - 40,
-}
-
-const totals = [
-  `${art.lineCount} ${art.lineCount === 1 ? 'LINE' : 'LINES'}`,
-  `${art.stationCount} STATIONS`,
-  `${art.interchangeCount} ${art.interchangeCount === 1 ? 'INTERCHANGE' : 'INTERCHANGES'}`,
-].join('  ·  ')
-
-const TITLE_CEILING = 38
-const titleSize = Math.min(TITLE_CEILING, (printed.width - 126) / Math.max(art.network.length * 0.66, 1))
-
-const glyphKey = [
-  { radius: 8, label: 'INTERCHANGE' },
-  { radius: 4.5, label: 'TERMINUS' },
-]
+const { block, totals, titleSize, glyphKey } = furniture(art)
 ---
 
 {
@@ -168,9 +149,6 @@ const glyphKey = [
         <text class="sheet-totals" x={block.left} y={block.totals}>
           {totals}
         </text>
-        <text class="sheet-grid-note" x={block.right} y={block.totals} text-anchor="end">
-          OCTILINEAR · 45°
-        </text>
 
         <rect
           class="sheet-latent"
@@ -202,7 +180,6 @@ const glyphKey = [
           <text x="96" y="152">{art.network.toUpperCase()}</text>
           <text x="96" y="184">{art.stationCount} STATIONS · {art.lineCount} LINES</text>
           <text x="96" y="216">{art.coordinates}</text>
-          <text x="96" y="248">OCTILINEAR GRID · 45° ONLY</text>
           <text x="96" y="1182">PLATE A · SERIES</text>
           <text class="sheet-edge-note" transform="translate(1958 1182) rotate(-90)">
             INDIAN METRO SCHEMATICS · SERIES I
@@ -357,13 +334,6 @@ const glyphKey = [
     letter-spacing: 0.16em;
     font-variant-numeric: tabular-nums;
     opacity: 0.8;
-  }
-
-  .sheet-print .sheet-grid-note {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    opacity: 0.5;
   }
 
   .sheet-print .sheet-serial {
