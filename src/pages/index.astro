@@ -1,43 +1,234 @@
 ---
 import Base from '../layouts/Base.astro'
+import { buildStamp } from '../lib/stamp'
 import { CITIES, PLANNED } from '../lib/cities'
+
+// Same register as the city page opening. The plate is the object, so the
+// index has to look like a printer's catalogue of plates, not a landing page
+// of cards. A row per city carries what the plate carries: the network line,
+// the totals, the plate number.
+const issued = CITIES.map((city) => {
+  const art = buildStamp(city.slug)
+  return {
+    city,
+    stations: art.stationCount,
+    lines: art.lineCount,
+    interchanges: art.interchangeCount,
+  }
+})
 ---
 
 <Base title="Metro morph — Indian rail networks, geography to schematic">
-  <main class="mx-auto max-w-320 px-6 py-20 md:px-12">
-    <h1 class="text-display">
-      Indian rail<br /><span class="text-ink-muted">geography to schematic</span>
-    </h1>
+  <main class="sheet">
+    <header class="masthead">
+      <p class="masthead-serial">SERIES I · 2026</p>
+      <h1 class="masthead-title">Indian Metro Schematics</h1>
+      <p class="masthead-lede">
+        Real coordinates and the operators' own line colours, printed as
+        commemorative plates. Each city's geography gives way one constraint at
+        a time until the network is a schematic and the schematic is a stamp.
+      </p>
+    </header>
 
-    <p class="mt-8 max-w-160 text-meta text-ink-muted">
-      Real coordinates, real line colours, real station data. Every schematic layout is generated,
-      not drawn.
-    </p>
+    <section class="issued">
+      <h2 class="section-heading">Issued</h2>
+      <ul class="plates">
+        {
+          issued.map(({ city, stations, lines, interchanges }, index) => (
+            <li>
+              <a class="plate" href={`/${city.slug}`}>
+                <span class="plate-number">{String(index + 1).padStart(2, '0')}</span>
+                <span class="plate-name">{city.name}</span>
+                <span class="plate-network">{city.network}</span>
+                <span class="plate-totals">
+                  {lines} {lines === 1 ? 'LINE' : 'LINES'} · {stations} STATIONS · {interchanges}{' '}
+                  {interchanges === 1 ? 'INTERCHANGE' : 'INTERCHANGES'}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-    <ul class="mt-16 grid gap-3 sm:grid-cols-2">
-      {
-        CITIES.map((city) => (
-          <li>
-            <a
-              href={`/${city.slug}`}
-              class="block rounded-3xl border border-rule bg-land p-8 transition-colors hover:border-ink"
-            >
-              <span class="text-title block">{city.name}</span>
-              <span class="text-meta text-ink-muted">{city.network}</span>
-            </a>
-          </li>
-        ))
-      }
-      {
-        PLANNED.map((city) => (
-          <li>
-            <span class="block rounded-3xl border border-dashed border-rule p-8 opacity-50">
-              <span class="text-title block">{city.name}</span>
-              <span class="text-meta text-ink-muted">Under construction</span>
-            </span>
-          </li>
-        ))
-      }
-    </ul>
+    <section class="planned">
+      <h2 class="section-heading">Unissued</h2>
+      <ul class="plates">
+        {
+          PLANNED.map((city, index) => (
+            <li>
+              <span class="plate plate-unissued">
+                <span class="plate-number">{String(issued.length + index + 1).padStart(2, '0')}</span>
+                <span class="plate-name">{city.name}</span>
+                <span class="plate-network">{city.network}</span>
+                <span class="plate-totals">POSITION RESERVED</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-note">All coordinates from OpenStreetMap. Colours sampled from operators' printed artwork where available.</span>
+    </footer>
   </main>
+</Base>
+
+<style>
+  .sheet {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: clamp(4rem, 14vh, 9rem) clamp(1.5rem, 5vw, 5rem) clamp(3rem, 8vh, 5rem);
+    color: var(--color-ink);
+  }
+
+  .masthead {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(3rem, 8vh, 5rem);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .masthead-serial {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    color: var(--color-ink-muted);
+  }
+
+  .masthead-title {
+    font-size: clamp(3rem, 9vw, 6rem);
+    font-weight: 200;
+    line-height: 0.94;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .masthead-lede {
+    max-width: 40rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+    text-wrap: pretty;
+  }
+
+  .section-heading {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+    padding-top: clamp(2.5rem, 6vh, 4rem);
+    padding-bottom: 1rem;
+  }
+
+  .plates {
+    display: grid;
+    gap: 0;
+  }
+
+  .plates li {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .plates li:last-child {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .plate {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'num name totals'
+      'num network totals';
+    column-gap: 1.25rem;
+    row-gap: 0.25rem;
+    padding: 1.4rem 0.25rem;
+    color: inherit;
+    text-decoration: none;
+    align-items: baseline;
+  }
+
+  a.plate {
+    transform: translate3d(0, 0, 0);
+    transition: transform 220ms ease-out;
+  }
+
+  a.plate:hover,
+  a.plate:focus-visible {
+    transform: translate3d(0.5rem, 0, 0);
+    outline: none;
+  }
+
+  .plate-number {
+    grid-area: num;
+    align-self: center;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+  }
+
+  .plate-name {
+    grid-area: name;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .plate-network {
+    grid-area: network;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .plate-totals {
+    grid-area: totals;
+    align-self: center;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .plate-unissued {
+    opacity: 0.4;
+  }
+
+  .footer {
+    padding-top: clamp(3rem, 8vh, 5rem);
+  }
+
+  .footer-note {
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 640px) {
+    .plate {
+      grid-template-columns: 2.5rem 1fr;
+      grid-template-areas:
+        'num name'
+        'num network'
+        '.   totals';
+      row-gap: 0.5rem;
+    }
+
+    .plate-totals {
+      text-align: left;
+    }
+  }
+</style>
 </Base>

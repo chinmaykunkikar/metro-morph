@@ -7,17 +7,21 @@
 @import "@fontsource/noto-sans-devanagari/400.css";
 
 @theme {
-  --color-paper: #f1efe9;
-  --color-land: #fbfaf6;
-  --color-water: #a9d9ec;
-  --color-ink: #14140f;
-  --color-ink-muted: #8f8d84;
-  --color-rule: #dcd8cd;
+  /* One dark register across the site, matching the four SERIES_* tones the
+     stamp is drawn on (stamp.ts:25-31). The site outside the stamp used to sit
+     on cream (#f1efe9) while the stamp sat on near-black, which read as two
+     different products bolted together. */
+  --color-paper: #07070a;
+  --color-land: #17171e;
+  --color-water: #7ba3b8;
+  --color-ink: #e8e6e0;
+  --color-ink-muted: rgb(232 230 224 / 0.55);
+  --color-rule: rgb(232 230 224 / 0.14);
   --color-marker: #ffffff;
 
-  --color-stamp-paper: #f2ebdc;
-  --color-stamp-ink: #1a1712;
-  --color-stamp-type: #f0e7d6;
+  --color-stamp-paper: #17171e;
+  --color-stamp-ink: #e8e6e0;
+  --color-stamp-type: #17171e;
 
   /* One variable family across the series, so the 200 weight the mastheads are set
      in exists everywhere rather than falling back to a regular on Linux and
@@ -48,7 +52,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
