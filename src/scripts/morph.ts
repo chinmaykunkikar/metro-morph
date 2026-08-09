@@ -6,22 +6,18 @@ type Payload = {
 export type Fit = { scale: number; tx: number; ty: number }
 
 /**
- * Frame indices in the order the morph shows them, which is not the order they are
- * stored in. buildCity emits geographic first and then GRIDS, so the stored order
- * runs geographic, octilinear, ortholinear, hexalinear, orthoradial: straight to
- * the Beck ideal on the first beat and then away from it again.
- *
- * Read as a sequence it should tighten instead. Geography, then a radial grid that
- * is still curved, then sixty degrees, then right angles only, and last the
- * octilinear plate the stamp prints. Every beat gives something up.
+ * One transformation, two frames: geography resolves into the curvilinear plate
+ * the natural engine draws, and the plate settles into the stamp. The five-beat
+ * grid tour this replaced was built when octilinear was the destination; the
+ * grid styles still exist as pipeline outputs, they are just no longer beats.
  */
-const SEQUENCE = [0, 4, 3, 2, 1]
+const SEQUENCE = [0, 1]
 
 // How close to a stop the labels may appear, as a fraction of one beat. They are
 // unreadable while the geometry is still moving under them.
 const REST_WINDOW = 0.16
 
-export const BEATS = ['Geographic', 'Orthoradial', 'Hexalinear', 'Ortholinear', 'Octilinear', 'Issued']
+export const BEATS = ['Geographic', 'Curvilinear', 'Issued']
 
 function lerpInto(target: number[], a: number[], b: number[], t: number) {
   for (let i = 0; i < target.length; i += 1) target[i] = a[i] + (b[i] - a[i]) * t

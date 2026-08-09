@@ -32,13 +32,13 @@ const named = curated(map, city)
 // in the same corner.
 const type = { fontSize: art.labelSize, offset: art.labelSize + art.ringRadius }
 const boxes = (labels: PlacedLabel[]): Box[] => labels.map((label) => labelBox(label, type.fontSize))
-// The octilinear frame takes the plate's own labels rather than placing its own.
+// The settled frame takes the plate's own labels rather than placing its own.
 // It is the same geometry at the same transform, so anything else would mean the
 // morph settling into something subtly unlike the stamp it claims to become: the
 // plate reserves its band corridors and seats 22 names, this placed 28 and read as
 // run-together where two stations sit close.
 const labelFrames = map.layouts.map((name, index) => {
-  if (name === 'octilinear') return art.labels
+  if (name === 'natural') return art.labels
   const majors = placeLabels(named.slice(0, 12), index, map.viewBox, type)
   const rest = placeLabels(named.slice(12), index, map.viewBox, {
     ...type,

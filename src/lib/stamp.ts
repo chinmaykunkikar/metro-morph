@@ -1,9 +1,9 @@
-import { GRIDS, buildCity, pick, type CityMap } from './layouts'
+import { LAYOUTS, buildCity, pick, type CityMap } from './layouts'
 import { placeLabels, labelBox, type Box, type PlacedLabel } from './labels'
 import { separate } from './separate'
 import { CITIES } from './cities'
 
-const OCTILINEAR = GRIDS.indexOf('octilinear') + 1
+const SCHEMATIC = LAYOUTS.indexOf('natural')
 
 export const VARIANTS = ['series', 'unnamed', 'mono', 'vivid'] as const
 export type Variant = (typeof VARIANTS)[number]
@@ -687,7 +687,7 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   if (!city) throw new Error(`unknown city ${slug}`)
 
   const map = buildCity(slug)
-  const bounds = frameBounds(map, OCTILINEAR, BAND_WIDTH)
+  const bounds = frameBounds(map, SCHEMATIC, BAND_WIDTH)
   const ink = inkPlate(map, variant)
 
   const printed = {
@@ -718,7 +718,7 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   // while the core the bands have to survive is a good deal tighter.
   const spans = map.ribbons
     .map((ribbon) => {
-      const frame = ribbon.frames[OCTILINEAR]
+      const frame = ribbon.frames[SCHEMATIC]
       return Math.hypot(frame[frame.length - 2] - frame[0], frame[frame.length - 1] - frame[1])
     })
     .sort((a, b) => a - b)
@@ -747,8 +747,8 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   // the one you would name in Navi Mumbai.
   const named = curated(map, slug)
 
-  const wide = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.5)
-  const narrow = bandCorridors(map, OCTILINEAR, (BAND_WIDTH / scale) * 0.22)
+  const wide = bandCorridors(map, SCHEMATIC, (BAND_WIDTH / scale) * 0.5)
+  const narrow = bandCorridors(map, SCHEMATIC, (BAND_WIDTH / scale) * 0.22)
 
   // The glyphs are hard at every strictness, including where the bands are soft. A
   // name may be printed over a line, because the knockout cuts a clean gap in it and
@@ -759,7 +759,7 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   const glyphs: Box[] = map.stations
     .filter((station) => station.interchange || station.degree === 1)
     .map((station) => {
-      const [x, y] = station.frames[OCTILINEAR]
+      const [x, y] = station.frames[SCHEMATIC]
       return { left: x - marked, right: x + marked, top: y - marked, bottom: y + marked }
     })
   const boxes = (labels: PlacedLabel[]) => labels.map((label) => labelBox(label, type.fontSize))
@@ -769,16 +769,16 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   // its name to Kashigaon while ranking far above it. They get first refusal, and
   // against the narrow corridors, since a name reads through a band's halo.
   const editorial = LABEL_POLICY[slug]?.keep !== undefined
-  const majors = placeLabels(named.slice(0, MAJOR_LABELS), OCTILINEAR, labelViewBox, {
+  const majors = placeLabels(named.slice(0, MAJOR_LABELS), SCHEMATIC, labelViewBox, {
     ...type,
     reserved: editorial ? glyphs : [...narrow, ...glyphs],
     soft: editorial ? narrow : undefined,
   })
-  const rest = placeLabels(named.slice(MAJOR_LABELS), OCTILINEAR, labelViewBox, {
+  const rest = placeLabels(named.slice(MAJOR_LABELS), SCHEMATIC, labelViewBox, {
     ...type,
     reserved: [...boxes(majors.placed), ...wide, ...glyphs],
   })
-  const retry = placeLabels([...majors.missing, ...rest.missing], OCTILINEAR, labelViewBox, {
+  const retry = placeLabels([...majors.missing, ...rest.missing], SCHEMATIC, labelViewBox, {
     ...type,
     reserved: [...boxes(majors.placed), ...boxes(rest.placed), ...narrow, ...glyphs],
   })
@@ -789,7 +789,7 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
   for (const ribbon of map.ribbons) {
     const key = `${ribbon.line}|${ribbon.color}|${ribbon.status}`
     const entry = grouped.get(key) ?? { color: ribbon.color, status: ribbon.status, runs: [] }
-    entry.runs.push(simplify(ribbon.frames[OCTILINEAR], SIMPLIFY_EPSILON))
+    entry.runs.push(simplify(ribbon.frames[SCHEMATIC], SIMPLIFY_EPSILON))
     grouped.set(key, entry)
   }
   // Separated at the casing width, so the two bands end up touching casings rather
@@ -889,8 +889,8 @@ export function buildStamp(slug: string, variant: Variant = 'series'): StampArt 
       .filter((station) => station.interchange || station.degree === 1)
       .map((station) => ({
         kind: station.interchange ? ('interchange' as const) : ('terminus' as const),
-        x: station.frames[OCTILINEAR][0],
-        y: station.frames[OCTILINEAR][1],
+        x: station.frames[SCHEMATIC][0],
+        y: station.frames[SCHEMATIC][1],
       })),
     labels: placed,
     // ponytail: band width is field-space, divided back out of the schematic

@@ -27,7 +27,10 @@ export type CityMap = {
   termini: Record<string, string[]>
 }
 
-export const GRIDS = ['octilinear', 'ortholinear', 'hexalinear', 'orthoradial'] as const
+// Two frames: geography, and the settled curvilinear plate the natural engine
+// draws. The four grid styles still exist as pipeline outputs; they stopped
+// being morph beats when the natural style became every city's assigned class.
+export const LAYOUTS = ['geographic', 'natural'] as const
 
 const SAMPLES = 18
 const SIZE = 1000
@@ -292,7 +295,7 @@ export function buildCity(city: string): CityMap {
   const lines = pick(lineFiles, `${city}-lines.json`) as CityMap['lines']
   const sources = [
     split(pick(geoFiles, `${city}-geo.json`)),
-    ...GRIDS.map((grid) => split(pick(layoutFiles, `${city}-${grid}-layout.json`))),
+    split(pick(layoutFiles, `${city}-natural-layout.json`)),
   ]
 
   const fits = sources.map((source) => fitter([...source.nodes.values()]))
@@ -401,7 +404,7 @@ export function buildCity(city: string): CityMap {
     city,
     size: SIZE,
     viewBox: unionViewBox(ribbons, stations),
-    layouts: ['geographic', ...GRIDS],
+    layouts: [...LAYOUTS],
     ribbons,
     stations,
     // Only the lines that survived filtering and absorbed their branches, with
