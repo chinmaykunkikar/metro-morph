@@ -27,10 +27,10 @@ export type CityMap = {
   termini: Record<string, string[]>
 }
 
-// Two frames: geography, and the settled curvilinear plate the natural engine
-// draws. The four grid styles still exist as pipeline outputs; they stopped
-// being morph beats when the natural style became every city's assigned class.
-export const LAYOUTS = ['geographic', 'natural'] as const
+// Two frames: geography, and the settled octilinear plate the beck flow picks
+// (ADR-011, ADR-014). The curvilinear renderer is shelved; the other grid
+// styles exist as pipeline outputs but are not beats.
+export const LAYOUTS = ['geographic', 'octilinear'] as const
 
 const SAMPLES = 18
 const SIZE = 1000
@@ -295,7 +295,7 @@ export function buildCity(city: string): CityMap {
   const lines = pick(lineFiles, `${city}-lines.json`) as CityMap['lines']
   const sources = [
     split(pick(geoFiles, `${city}-geo.json`)),
-    split(pick(layoutFiles, `${city}-natural-layout.json`)),
+    split(pick(layoutFiles, `${city}-beck-layout.json`)),
   ]
 
   const fits = sources.map((source) => fitter([...source.nodes.values()]))

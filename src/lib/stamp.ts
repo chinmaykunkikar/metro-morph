@@ -3,7 +3,7 @@ import { placeLabels, labelBox, type Box, type PlacedLabel } from './labels'
 import { separate } from './separate'
 import { CITIES } from './cities'
 
-const SCHEMATIC = LAYOUTS.indexOf('natural')
+const SCHEMATIC = LAYOUTS.indexOf('octilinear')
 
 export const VARIANTS = ['series', 'unnamed', 'mono', 'vivid'] as const
 export type Variant = (typeof VARIANTS)[number]

@@ -38,7 +38,7 @@ const boxes = (labels: PlacedLabel[]): Box[] => labels.map((label) => labelBox(l
 // plate reserves its band corridors and seats 22 names, this placed 28 and read as
 // run-together where two stations sit close.
 const labelFrames = map.layouts.map((name, index) => {
-  if (name === 'natural') return art.labels
+  if (name === 'octilinear') return art.labels
   const majors = placeLabels(named.slice(0, 12), index, map.viewBox, type)
   const rest = placeLabels(named.slice(12), index, map.viewBox, {
     ...type,
