@@ -11,8 +11,15 @@ sessions; each term is added when a decision first uses it.
   placer today; the natural engine is a second placer.
 - **Router**: the stage that draws each edge between two placed nodes.
   Today it draws octilinear chords; the natural engine routes splines.
-- **Natural style**: the curvilinear layout style. Smooth curves, simple
-  trajectories, low distortion from geography.
+- **Natural style**: superseded name (ADR-011). The default class's style is
+  now octilinear-beck; the curvilinear renderer it named is shelved
+  (ADR-014).
+- **Beck discipline**: octilinear geometry with bend avoidance ranked above
+  everything except topology: long straight runs, corners only where the
+  network turns, uniform pitch, rounded corner joins at render (ADR-011).
+- **MIP stage**: the Nöllenburg-Wolff mixed-integer layout solver, the
+  pipeline's primary octilinear candidate generator (ADR-012), layout only
+  (ADR-013).
 - **Pitch**: the target distance between two consecutive stations on a
   printed map, per transport mode.
 - **Foreshortening**: pulling a long outer branch in toward its junction by
