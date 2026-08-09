@@ -20,13 +20,18 @@ if [[ ! -f "$GRAPH" ]]; then
   exit 1
 fi
 
+REPAIRED="$OUT/$CITY-repaired.json"
+printf '%-14s ' "repair"
+python3 "$ROOT/pipeline/repair.py" "$GRAPH" "$REPAIRED" "$OUT/$CITY-repairs.json" \
+  | awk 'NR==1 {print} NR>1 {printf "               %s\n", $0}'
+
 # Both frames start from the foreshortened graph, because both had the same problem:
 # two branches carrying 25 of 185 stations were claiming half the width. Cutting them
 # only in the geographic frame fixed the map you scroll past and left the plate, which
 # is the artefact, still mostly empty on the right.
 GEO="$OUT/$CITY-geo.json"
 printf '%-14s ' "foreshorten"
-python3 "$ROOT/pipeline/foreshorten.py" "$CITY" "$GRAPH" "$GEO" \
+python3 "$ROOT/pipeline/foreshorten.py" "$CITY" "$REPAIRED" "$GEO" \
   | awk 'NR==1 {print} NR>1 {printf "               %s\n", $0}'
 
 SPACED="$OUT/$CITY-spaced.json"
