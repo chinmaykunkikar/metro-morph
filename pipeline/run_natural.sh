@@ -56,5 +56,8 @@ else
   printf '%s\n' "$faults"
 fi
 
+printf '%-14s ' "score"
+python3 "$ROOT/pipeline/score.py" "$GEO" "$LAYOUT"
+
 printf '%-14s ' "preview"
 python3 "$ROOT/pipeline/preview.py" "$LAYOUT" "$OUT/$CITY-natural.svg" "$CITY — natural"
