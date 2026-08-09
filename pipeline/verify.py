@@ -4,6 +4,8 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
+import cityconfig
+
 """Checks the relationships a reader would notice, and fails the layout if one broke.
 
 octi has no seed and its heuristic mode is not reproducible: the same spaced graph
@@ -17,21 +19,12 @@ taken those trains would accept it.
 
 Since there is no seed to fix, the pipeline runs octi again instead. That is worth
 doing only if it can tell a good layout from a bad one, which is what this is.
+
+The per-city relationships live in config/cities/: "parallel" holds two chains
+that run alongside each other and must not swap sides (a line and the two
+stations it runs between), "north_of" holds pairs where the first station must
+print further north.
 """
-
-# Two chains that run alongside each other and must not swap sides. Each is a line
-# and the two stations it runs between.
-PARALLEL = {
-    "mumbai": [
-        (("Western", "Churchgate", "Dadar (Central)"),
-         ("Central", "Mumbai CSMT (Suburban)", "Dadar (Central)")),
-    ],
-}
-
-# Which of two stations has to end up further north.
-NORTH_OF = {
-    "mumbai": [("Mumbai CSMT (Suburban)", "Churchgate")],
-}
 
 # How many times its line's typical hop one edge may be before the station on the
 # end of it is somewhere octi invented rather than placed. Every hop reaching the
@@ -108,10 +101,11 @@ def strays(place, label, on_line):
 
 
 def check(city, path):
+    rules = cityconfig.load(city)["verify"]
     place, label, on_line, node_of = read(path)
     faults = strays(place, label, on_line)
 
-    for (line_a, from_a, to_a), (line_b, from_b, to_b) in PARALLEL.get(city, []):
+    for (line_a, from_a, to_a), (line_b, from_b, to_b) in rules["parallel"]:
         missing = [n for n in (from_a, to_a, from_b, to_b) if n not in node_of]
         if missing:
             faults.append(f"cannot check {line_a}/{line_b}: no station called {missing[0]!r}")
@@ -129,7 +123,7 @@ def check(city, path):
                     faults.append(f"{line_a} crosses {line_b}: {label[one[i]]} to "
                                   f"{label[one[i + 1]]} over {label[two[j]]} to {label[two[j + 1]]}")
 
-    for upper, lower in NORTH_OF.get(city, []):
+    for upper, lower in rules["north_of"]:
         if upper not in node_of or lower not in node_of:
             continue
         if place[node_of[upper]][1] <= place[node_of[lower]][1]:

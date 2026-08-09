@@ -4,32 +4,14 @@ set -euo pipefail
 CITY="${1:-bengaluru}"
 GRIDS="${GRIDS:-octilinear orthoradial hexalinear ortholinear}"
 MODE="${MODE:-heur}"
-# octi sizes its grid off the input, and one cell has to be fine enough to resolve
-# the closest pair of stations a reader cares about telling apart. Mumbai's cell at
-# 100% comes out around the 2.08 km suburban pitch, and Churchgate sits 1.0 km from
-# Mumbai CSMT, so both snapped to the same row and the two lines everyone rides up
-# the island printed level with each other. 45% resolves them; 55% and 70% do not.
-case "$CITY" in
-  mumbai) DEFAULT_GRID_SIZE=45% ;;
-  *)      DEFAULT_GRID_SIZE=100% ;;
-esac
-GRID_SIZE="${GRID_SIZE:-$DEFAULT_GRID_SIZE}"
-# Cost of a diagonal against an axis, and it has to be per city.
-#
-# Mumbai at octi's default .5 comes out 54.6% axis-aligned by length and reads as a
-# tangle; 1.5 takes it to 77.3% and past that nothing more moves. Bengaluru wants
-# the opposite: with only three lines and no congestion, cheap diagonals give it
-# long clean 45 degree runs into Madavara, Challaghatta and Bommasandra, which is
-# the whole character of the plate. Penalising them globally to fix Mumbai turned
-# Bengaluru into right angles with apologetic little jogs.
-case "$CITY" in
-  mumbai) DEFAULT_DIAG_PEN=1.5 ;;
-  *)      DEFAULT_DIAG_PEN=0.5 ;;
-esac
-DIAG_PEN="${DIAG_PEN:-$DEFAULT_DIAG_PEN}"
 IMAGE="${IMAGE:-loom-local}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Grid size and diagonal penalty are per city; the rationale for each value
+# lives in the city's notes under config/cities/.
+GRID_SIZE="${GRID_SIZE:-$(python3 "$ROOT/pipeline/cityconfig.py" "$CITY" grid_size)}"
+DIAG_PEN="${DIAG_PEN:-$(python3 "$ROOT/pipeline/cityconfig.py" "$CITY" diag_pen)}"
 OUT="$ROOT/data/out"
 GRAPH="$OUT/$CITY-graph.json"
 

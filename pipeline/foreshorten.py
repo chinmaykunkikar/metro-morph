@@ -3,6 +3,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import cityconfig
+
 """Pulls a named outer branch in toward its junction, for the geographic frame only.
 
 Mumbai's suburban reach is real: Kasara is 88 km from the density centre and
@@ -24,13 +26,9 @@ at 30% they still claimed a third of the width for two lines of nothing.
 
 Geographic frame only, on purpose. The schematic gets its spacing from spacing.py,
 which gives these branches the same station pitch as everything else, so the morph
-has Kasara travel outward as the geography gives way. Configured per city, and
-only Mumbai has a tail long enough to need it.
+has Kasara travel outward as the geography gives way. Configured per city under
+config/cities/, and only Mumbai has a tail long enough to need it.
 """
-
-FORESHORTEN = {
-    "mumbai": {"Kasara": 0.09, "Khopoli": 0.09},
-}
 
 
 def chain_to_junction(adjacent, start):
@@ -52,7 +50,7 @@ def chain_to_junction(adjacent, start):
 
 def apply(city, src, dest):
     data = json.loads(Path(src).read_text())
-    plan = FORESHORTEN.get(city, {})
+    plan = cityconfig.load(city)["foreshorten"]
     if not plan:
         Path(dest).write_text(json.dumps(data))
         print(f"no foreshortening for {city} -> {dest}")

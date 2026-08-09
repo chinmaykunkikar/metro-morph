@@ -1,0 +1,16 @@
+{
+  "notes": "Bbox covers the whole DMRC reach: Bahadurgarh west, Ballabhgarh south, Ghaziabad and Greater Noida east. Noida's Aqua Line falls inside and is dropped by name, like Navi Mumbai's. DMRC publishes no hex values; these are the CSS-named approximations the two machine-readable sources agree on, except Green, where the route relations' #008000 wins over LightSeaGreen because the line is called Green.",
+  "bbox": [28.25, 76.75, 28.85, 77.65],
+  "routes": ["subway"],
+  "lines": {
+    "Red Line": "FF4040",
+    "Yellow Line": "FFDF00",
+    "Blue Line": "4169E1",
+    "Green Line": "008000",
+    "Violet Line": "553592",
+    "Pink Line": "FC8EAC",
+    "Magenta Line": "CC338B",
+    "Grey Line": "838996",
+    "Airport Express Line": "FF8C00"
+  }
+}

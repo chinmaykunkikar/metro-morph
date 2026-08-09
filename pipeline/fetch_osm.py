@@ -4,6 +4,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import cityconfig
+
 ENDPOINTS = (
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass-api.de/api/interpreter",
@@ -12,34 +14,12 @@ ENDPOINTS = (
 ATTEMPTS = 3
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 
-CITIES = {
-    "bengaluru": {
-        "bbox": (12.70, 77.30, 13.25, 77.90),
-        "routes": ["subway"],
-    },
-    # Wide enough for the whole DMRC reach: Bahadurgarh west, Ballabhgarh south,
-    # Ghaziabad and Greater Noida east. Noida's own Aqua Line falls inside it and
-    # gets dropped by name, the way Navi Mumbai's does.
-    "delhi": {
-        "bbox": (28.25, 76.75, 28.85, 77.65),
-        "routes": ["subway"],
-    },
-    "mumbai": {
-        "bbox": (18.80, 72.70, 19.80, 73.60),
-        "routes": ["subway", "train"],
-        "extras": [
-            'node["railway"="station"]["station"="monorail"]',
-            'way["railway"="monorail"]',
-        ],
-    },
-}
 
-
-def query(city):
-    s, w, n, e = CITIES[city]["bbox"]
+def query(cfg):
+    s, w, n, e = cfg["bbox"]
     box = f"({s},{w},{n},{e})"
     clauses = []
-    for r in CITIES[city]["routes"]:
+    for r in cfg["routes"]:
         tag = '["colour"]' if r == "train" else ""
         clauses.append(f'  rel["type"="route"]["route"="{r}"]{tag}{box};')
     body = "\n".join(clauses)
@@ -50,7 +30,7 @@ def query(city):
         "node(r.r);",
         "out tags;",
     ]
-    extras = CITIES[city].get("extras") or []
+    extras = cfg["extras"]
     if extras:
         extra_body = "\n".join(f"  {q}{box};" for q in extras)
         parts.append(f"(\n{extra_body}\n);")
@@ -59,9 +39,7 @@ def query(city):
 
 
 def fetch(city):
-    if city not in CITIES:
-        raise ValueError(f"unknown city {city!r}, expected one of {sorted(CITIES)}")
-    ql = query(city)
+    ql = query(cityconfig.load(city))
     data = urllib.parse.urlencode({"data": ql}).encode()
     failures = []
 

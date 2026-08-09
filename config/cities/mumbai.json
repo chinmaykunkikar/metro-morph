@@ -1,0 +1,44 @@
+{
+  "notes": "Colours follow the MMR Rail Map artwork, not OSM, so the three suburban lines read green/orange/red on the plate the way riders know them. grid_size: one octi cell must resolve Churchgate 1.0 km from Mumbai CSMT against the 2.08 km suburban pitch; 45% does, 55% and 70% do not. diag_pen: 1.5 lifts axis-aligned ink from 54.6% to 77.3% of length; past that nothing moves. foreshorten: Kasara is 88 km from the density centre and Khopoli 61 against a 1.5 km median hop; at 9% both branches read as directional stubs instead of claiming half the field. The corridor override keeps Navi Mumbai's Line 1 from merging into Mumbai's; the aliases fold routes the operator paints as one line.",
+  "bbox": [18.8, 72.7, 19.8, 73.6],
+  "routes": ["subway", "train"],
+  "extras": [
+    "node[\"railway\"=\"station\"][\"station\"=\"monorail\"]",
+    "way[\"railway\"=\"monorail\"]"
+  ],
+  "lines": {
+    "Western Line": "009D4B",
+    "Central Line": "F37021",
+    "Harbour Line": "ED1C24",
+    "Trans-Harbour Line": "00B7EF",
+    "Vasai Road-Diva Line": "808080",
+    "Nerul-Uran line": "EC008C",
+    "Green Line": "00A650",
+    "Line 1": "00A0E3",
+    "Line 2": "F5C518",
+    "Line 2B": "F5C518",
+    "Line 3": "00B7C2",
+    "Line 7": "E31E24",
+    "Line 9": "E31E24"
+  },
+  "corridor_overrides": [
+    { "name": "Line 1", "colour": "#77248B", "rename": "Navi Mumbai Line 1" }
+  ],
+  "aliases": {
+    "Trans-Harbour Line": "Harbour Line",
+    "Line 2B": "Line 2",
+    "Line 9": "Line 7"
+  },
+  "foreshorten": { "Kasara": 0.09, "Khopoli": 0.09 },
+  "grid_size": "45%",
+  "diag_pen": 1.5,
+  "verify": {
+    "parallel": [
+      [
+        ["Western", "Churchgate", "Dadar (Central)"],
+        ["Central", "Mumbai CSMT (Suburban)", "Dadar (Central)"]
+      ]
+    ],
+    "north_of": [["Mumbai CSMT (Suburban)", "Churchgate"]]
+  }
+}

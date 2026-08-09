@@ -4,80 +4,11 @@ import re
 import sys
 from pathlib import Path
 
+import cityconfig
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "out"
-
-CITY_LINES = {
-    "bengaluru": {
-        "Purple Line": "AA55A1",
-        "Green Line": "56B148",
-        "Yellow Line": "F8D731",
-    },
-    # DMRC publishes no hex values, and the two machine-readable sources agree on a
-    # set of CSS-named approximations (Tomato, RoyalBlue, DarkOrange). Taken as-is
-    # because hue is the only part that survives: inkPlate re-levels every line's
-    # lightness into one band and scales chroma, so the difference between these and
-    # the print inks lands under the treatment. The one disagreement is Green, where
-    # the module says LightSeaGreen and the route relations say #008000; the line is
-    # called Green, so the relations win.
-    "delhi": {
-        "Red Line": "FF4040",
-        "Yellow Line": "FFDF00",
-        "Blue Line": "4169E1",
-        "Green Line": "008000",
-        "Violet Line": "553592",
-        "Pink Line": "FC8EAC",
-        "Magenta Line": "CC338B",
-        "Grey Line": "838996",
-        "Airport Express Line": "FF8C00",
-    },
-    # Mumbai colours follow the MMR Rail Map artwork, not OSM. OSM tags Western
-    # yellow (#EBCF1F) and the raw pipeline had orange for Western, red for Central
-    # and navy for Harbour — a palette no rider sees on the platform. The MMR
-    # printed map uses green / orange / red for the three suburban lines, cyan for
-    # Trans-Harbour (aliased into Harbour anyway), grey for Vasai and magenta for
-    # Nerul-Uran, all of which are far more distinguishable in the ortholinear
-    # frame where Western and Central run parallel down the island.
-    "mumbai": {
-        "Western Line": "009D4B",
-        "Central Line": "F37021",
-        "Harbour Line": "ED1C24",
-        "Trans-Harbour Line": "00B7EF",
-        "Vasai Road-Diva Line": "808080",
-        "Nerul-Uran line": "EC008C",
-        "Green Line": "00A650",
-        "Line 1": "00A0E3",
-        "Line 2": "F5C518",
-        "Line 2B": "F5C518",
-        "Line 3": "00B7C2",
-        "Line 7": "E31E24",
-        "Line 9": "E31E24",
-    },
-}
-
-# Navi Mumbai Metro is a different operator and the monorail a different mode,
-# so neither belongs on Mumbai's plate. The override below stays: OSM calls Navi
-# Mumbai's line "Line 1" too, and without the rename it would merge into
-# Mumbai's Line 1 instead of falling outside CITY_LINES and being dropped.
-CORRIDOR_OVERRIDES = {
-    "mumbai": {
-        ("Line 1", "#77248B"): "Navi Mumbai Line 1",
-    },
-}
-
-MONORAIL: dict[str, dict] = {}
-
-# Routes the operator numbers and paints as one line. Folded together here rather
-# than at render time so loom and octi see one corridor instead of two running
-# alongside for their whole length, which is a materially easier layout problem.
-ALIASES = {
-    "mumbai": {
-        "Trans-Harbour Line": "Harbour Line",
-        "Line 2B": "Line 2",
-        "Line 9": "Line 7",
-    },
-}
 
 MERGE_RADIUS_M = 1500
 TIGHT_RADIUS_M = 150
@@ -85,13 +16,16 @@ SUSPECT_RADIUS_M = 300
 NAME_NOISE = re.compile(r"\b(metro|station|railway)\b", re.IGNORECASE)
 
 
-def corridor_key(city, tags):
+def corridor_key(cfg, tags):
     name = tags.get("name", "")
     base = name.split("(")[0].split(":")[0].strip()
     base = base.replace("–", "-").replace("—", "-")
-    override = CORRIDOR_OVERRIDES.get(city, {}).get((base, tags.get("colour", "")))
-    base = override or base
-    return ALIASES.get(city, {}).get(base, base)
+    renamed = next(
+        (rule["rename"] for rule in cfg["corridor_overrides"]
+         if rule["name"] == base and rule["colour"] == tags.get("colour", "")),
+        base,
+    )
+    return cfg["aliases"].get(renamed, renamed)
 
 
 def norm_name(name):
@@ -267,17 +201,17 @@ class Registry:
         return math.hypot(bx - ax, by - ay)
 
 
-def collect_variants(city, elements):
+def collect_variants(cfg, elements):
     relations = [e for e in elements if e["type"] == "relation"]
     node_tags = {e["id"]: e.get("tags", {}) for e in elements if e["type"] == "node"}
-    known = CITY_LINES[city]
+    known = cfg["lines"]
 
     variants = {}
     status = {}
     modes = {}
     skipped = set()
     for rel in relations:
-        key = corridor_key(city, rel["tags"])
+        key = corridor_key(cfg, rel["tags"])
         if key not in known:
             skipped.add(key)
             continue
@@ -299,7 +233,7 @@ def collect_variants(city, elements):
         if len(stops) >= 2 and ways:
             variants.setdefault(key, []).append({"stops": stops, "ways": ways})
 
-    mono = MONORAIL.get(city)
+    mono = cfg["monorail"]
     if mono:
         st_k, st_v = mono["station_tag"]
         wy_k, wy_v = mono["way_tag"]
@@ -321,14 +255,13 @@ def collect_variants(city, elements):
 
 
 def build(city):
+    cfg = cityconfig.load(city)
     src = RAW / f"{city}.json"
     if not src.exists():
         raise SystemExit(f"missing {src}; run fetch_osm.py {city} first")
-    if city not in CITY_LINES:
-        raise SystemExit(f"no line colour table for {city}")
 
     elements = json.loads(src.read_text())["elements"]
-    variants, status, modes = collect_variants(city, elements)
+    variants, status, modes = collect_variants(cfg, elements)
     if not variants:
         raise SystemExit(f"no usable routes for {city}")
 
@@ -381,7 +314,7 @@ def build(city):
 
     merged = {}
     for corridor, edges in corridor_edges.items():
-        color = CITY_LINES[city][corridor]
+        color = cfg["lines"][corridor]
         for pair, data in edges.items():
             slot = merged.setdefault(pair, {"geom": data["geom"], "lines": {}})
             slot["lines"][corridor] = color
@@ -427,7 +360,7 @@ def build(city):
 
     manifest = {
         corridor: {
-            "color": f"#{CITY_LINES[city][corridor]}",
+            "color": f"#{cfg['lines'][corridor]}",
             "status": status.get(corridor, "operational"),
             "mode": modes.get(corridor, "metro"),
             "stations": sum(1 for s in registry.stations if corridor in s["lines"]),
