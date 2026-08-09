@@ -13,11 +13,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install solver
+        run: pip install -r pipeline/requirements.txt
       - name: Unit tests
         working-directory: pipeline
         run: |
           python3 test_repair.py
           python3 test_score.py
+          python3 test_mip.py
       - name: Golden plates
         working-directory: pipeline
         run: python3 goldens.py
