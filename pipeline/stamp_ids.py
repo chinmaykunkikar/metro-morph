@@ -34,6 +34,22 @@ def stamp(path):
         else:
             seen[sid] = 1
 
+    # loom emits heap addresses as node and edge ids, fresh on every run, which
+    # breaks byte-stable golden plates (ADR-005). Renumber canonically off
+    # station_id, which is stable across runs.
+    points = [f for f in data["features"] if f["geometry"]["type"] == "Point"]
+    edges = [f for f in data["features"] if f["geometry"]["type"] == "LineString"]
+    order = sorted(points, key=lambda f: f["properties"]["station_id"])
+    rename = {f["properties"]["id"]: f"n{i}" for i, f in enumerate(order)}
+    for feature in points:
+        feature["properties"]["id"] = rename[feature["properties"]["id"]]
+    for feature in edges:
+        props = feature["properties"]
+        props["from"] = rename.get(props["from"], props["from"])
+        props["to"] = rename.get(props["to"], props["to"])
+    for i, feature in enumerate(sorted(edges, key=lambda f: (f["properties"]["from"], f["properties"]["to"]))):
+        feature["properties"]["id"] = f"e{i}"
+
     Path(path).write_text(json.dumps(data))
     print(f"stamped {stamped} junction node(s); {len(seen) + len(split)} unique ids")
     if split:

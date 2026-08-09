@@ -117,10 +117,17 @@ def pitches(geo, edges, mode):
     return {group: statistics.median(spans) for group, spans in lengths.items()}
 
 
-def solve(geo, edges, mode):
+def solve(geo, edges, mode, straight=0.0):
     """Positions minimising E, by Gauss-Seidel. The anchor term is what makes this
     solvable as it stands: without it the objective is blind to translation and
     needs a node pinned per component.
+
+    With straight > 0 the objective gains a term per degree-2 station: the
+    squared distance between the station and the midpoint of its two
+    neighbours, weighted by straight. This is the natural engine's placer
+    (Wang & Chi's angle constraint in its linear form): chains relax toward
+    smooth runs while the anchor holds their bearings, and the octi path
+    passes 0 and is untouched.
 
     The pitch is a ceiling: no hop is drawn longer than its mode's typical hop, and
     nothing shorter is ever stretched up to it. Levelling in both directions broke
@@ -147,6 +154,8 @@ def solve(geo, edges, mode):
         adjacent[a].append(b)
         adjacent[b].append(a)
 
+    chain = {node: tuple(nbrs) for node, nbrs in adjacent.items() if len(nbrs) == 2}
+
     desired = {}
     for a, b, lines in live:
         dx, dy = geo[b][0] - geo[a][0], geo[b][1] - geo[a][1]
@@ -172,6 +181,20 @@ def solve(geo, edges, mode):
                     x += position[neighbour][0] - wanted[0]
                     y += position[neighbour][1] - wanted[1]
             weight = len(adjacent[node]) + ANCHOR
+            if straight:
+                pair = chain.get(node)
+                if pair:
+                    u, w = pair
+                    x += 2 * straight * (position[u][0] + position[w][0])
+                    y += 2 * straight * (position[u][1] + position[w][1])
+                    weight += 4 * straight
+                for centre in adjacent[node]:
+                    cpair = chain.get(centre)
+                    if cpair:
+                        other = cpair[1] if cpair[0] == node else cpair[0]
+                        x += straight * (2 * position[centre][0] - position[other][0])
+                        y += straight * (2 * position[centre][1] - position[other][1])
+                        weight += straight
             moved = (x / weight, y / weight)
             shift = max(shift, math.dist(position[node], moved))
             position[node] = moved
@@ -270,7 +293,7 @@ def drift(geo, edges, position, label):
             [(round(t[0]), label.get(t[1], t[1]), label.get(t[2], t[2])) for t in turned[:3]])
 
 
-def apply(src, dest):
+def apply(src, dest, straight=0.0):
     data = json.loads(Path(src).read_text())
     points = [f for f in data["features"] if f["geometry"]["type"] == "Point"]
     if not points:
@@ -291,7 +314,7 @@ def apply(src, dest):
     if not edges:
         raise SystemExit(f"{src}: no edges to space")
 
-    position, pitch, sweeps = solve(geo, edges, modes(src))
+    position, pitch, sweeps = solve(geo, edges, modes(src), straight)
 
     for feature in points:
         feature["geometry"]["coordinates"] = list(to_lonlat(*position[feature["properties"]["id"]]))
@@ -322,4 +345,4 @@ def apply(src, dest):
 
 
 if __name__ == "__main__":
-    apply(sys.argv[1], sys.argv[2])
+    apply(sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 0.0)

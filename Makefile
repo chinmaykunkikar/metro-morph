@@ -3,7 +3,7 @@ GRIDS ?= octilinear orthoradial hexalinear ortholinear
 PY ?= python3
 OUT := data/out
 
-.PHONY: all image fetch graph octi preview clean
+.PHONY: all image fetch graph octi natural preview clean
 
 all: octi preview
 
@@ -18,6 +18,9 @@ graph: fetch
 
 octi:
 	./pipeline/run_octi.sh $(CITY)
+
+natural:
+	./pipeline/run_natural.sh $(CITY)
 
 preview:
 	$(PY) pipeline/preview.py $(OUT)/$(CITY)-geo.json $(OUT)/$(CITY)-geographic.svg "$(CITY) — geographic"
