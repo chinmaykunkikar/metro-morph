@@ -1,6 +1,10 @@
 [
   {
     "rule": "bridge-fragment",
+    "stations": [
+      "D. N. Nagar",
+      "Diamond Garden"
+    ],
     "detail": "Line 2: 5 station(s) joined to the network by a manufactured 11.3 km edge n117-n89"
   }
 ]

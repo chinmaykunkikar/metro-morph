@@ -1,6 +1,8 @@
 {
+  "notes": "foreshorten is pinned off: the automatic rule would compress all five arms by about half, and the approved plate look predates it. Remove the pin to let the automatic rule fire.",
   "bbox": [12.7, 77.3, 13.25, 77.9],
   "routes": ["subway"],
+  "foreshorten": "none",
   "lines": {
     "Purple Line": "AA55A1",
     "Green Line": "56B148",

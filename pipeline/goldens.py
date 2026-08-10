@@ -4,6 +4,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import cityconfig
 import foreshorten
 import repair
 import spacing
@@ -68,7 +69,9 @@ def check():
                 continue
             import mip_layout
             resolved = workdir / f"{city}-mip.json"
-            mip_layout.layout(OUT / f"{city}-beck-prepped.json", resolved, MIP_TIME)
+            config = cityconfig.load(city)
+            mip_layout.layout(OUT / f"{city}-beck-prepped.json", resolved, MIP_TIME,
+                              config["mip_diag_pen"], config["mip_vertical"], config["mip_west_of"])
             if not same(resolved, golden):
                 failures.append(f"{city}: the MIP layout drifted from the approved plate")
     if failures:

@@ -6,6 +6,7 @@ from datetime import date
 from pathlib import Path
 
 import spacing
+from verify import crosses
 
 """The scoring gate, rank-only (ADR-002, ADR-009). Computes a score vector per
 layout against its geographic frame, and a weighted total for ranking
@@ -14,12 +15,16 @@ judgment store holds enough of the designer's verdicts to place it.
 
 The weights favour what the evidence says matters most (Roberts, via the Wu
 survey): simple line trajectories first, preserved relative positions second,
-then interchange clarity, pitch uniformity, and displacement. Stations are
-matched between frames by station_id, which survives every stage."""
+then interchange clarity, pitch uniformity, and displacement. Crossings are
+phantom crossings: edge pairs that cross on the plate but not in geography,
+which is how two parallel corridors braiding around each other gets counted.
+Stations are matched between frames by station_id, which survives every
+stage."""
 
 WEIGHTS = {
     "bendiness": 40.0,
     "flips": 25.0,
+    "crossings": 20.0,
     "angular_resolution": 15.0,
     "pitch_ratio": 10.0,
     "displacement": 10.0,
@@ -39,6 +44,7 @@ def frame(path):
     place = {f["properties"]["station_id"]: to_xy(*f["geometry"]["coordinates"]) for f in points}
     on_line = defaultdict(list)
     node_ids = {f["properties"]["id"]: f["properties"]["station_id"] for f in points}
+    chords = set()
     for f in data["features"]:
         if f["geometry"]["type"] != "LineString":
             continue
@@ -46,9 +52,10 @@ def frame(path):
         b = node_ids.get(f["properties"]["to"])
         if a is None or b is None:
             continue
+        chords.add((min(a, b), max(a, b)))
         for line in f["properties"].get("lines", []):
             on_line[line["label"]].append((a, b))
-    return place, on_line
+    return place, on_line, sorted(chords)
 
 
 def turn_angles(place, on_line):
@@ -134,6 +141,18 @@ def flips(geo, layout):
     return count
 
 
+def phantom_crossings(geo, layout, chords):
+    live = [(a, b) for a, b in chords if a in geo and b in geo and a in layout and b in layout]
+    count = 0
+    for i, (a, b) in enumerate(live):
+        for c, d in live[i + 1:]:
+            if {a, b} & {c, d}:
+                continue
+            if crosses(layout[a], layout[b], layout[c], layout[d]) and not crosses(geo[a], geo[b], geo[c], geo[d]):
+                count += 1
+    return count
+
+
 def displacement(geo, layout):
     shared = sorted(set(geo) & set(layout))
     if not shared:
@@ -149,13 +168,14 @@ def displacement(geo, layout):
 
 
 def score(geo_path, layout_path):
-    geo, _ = frame(geo_path)
-    place, on_line = frame(layout_path)
+    geo, _, _ = frame(geo_path)
+    place, on_line, chords = frame(layout_path)
     angles = turn_angles(place, on_line)
     resolution = interchange_resolution(place, on_line)
     vector = {
         "bendiness": round(sum(angles) / len(angles), 2) if angles else 0.0,
         "flips": flips(geo, place),
+        "crossings": phantom_crossings(geo, place, chords),
         "angular_resolution": round(sum(resolution) / len(resolution), 3) if resolution else 1.0,
         "pitch_ratio": round(pitch_ratio(place, on_line), 2),
         "displacement": round(displacement(geo, place), 4),
@@ -163,6 +183,7 @@ def score(geo_path, layout_path):
     total = (
         WEIGHTS["bendiness"] * min(vector["bendiness"] / 45.0, 1.0)
         + WEIGHTS["flips"] * min(vector["flips"] / 20.0, 1.0)
+        + WEIGHTS["crossings"] * min(vector["crossings"] / 10.0, 1.0)
         + WEIGHTS["angular_resolution"] * (1.0 - vector["angular_resolution"])
         + WEIGHTS["pitch_ratio"] * min((vector["pitch_ratio"] - 1.0) / 5.0, 1.0)
         + WEIGHTS["displacement"] * min(vector["displacement"] / 0.5, 1.0)

@@ -54,7 +54,7 @@ fi
 
 CANDIDATES=()
 printf '%-14s ' "mip"
-if "$PY" "$ROOT/pipeline/mip_layout.py" "$SOURCE" "$OUT/$CITY-cand-mip.json" --time-limit "$MIP_TIME"; then
+if "$PY" "$ROOT/pipeline/mip_layout.py" "$SOURCE" "$OUT/$CITY-cand-mip.json" --time-limit "$MIP_TIME" --city "$CITY"; then
   CANDIDATES+=(mip "$OUT/$CITY-cand-mip.json")
 else
   echo "               skipped (no incumbent)"

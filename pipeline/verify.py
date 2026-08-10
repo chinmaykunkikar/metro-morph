@@ -80,8 +80,11 @@ def crosses(p1, p2, p3, p4):
     return ((a > 0) != (b > 0)) and ((c > 0) != (d > 0))
 
 
-def strays(place, label, on_line):
-    """Stations sitting far enough off their line to be a placement failure."""
+def strays(place, label, on_line, bridged):
+    """Stations sitting far enough off their line to be a placement failure.
+    Pairs joined by a manufactured bridge (per the repair manifest) are
+    exempt: the bridge's geographic length already breaks the ratio, and
+    the manifest is the disclosure. Every real edge stays guarded."""
     faults = []
     for line, pairs in sorted(on_line.items()):
         spans = sorted(math.dist(place[a], place[b]) for a, b in pairs if a in place and b in place)
@@ -93,6 +96,8 @@ def strays(place, label, on_line):
         for a, b in sorted(pairs):
             if a not in place or b not in place:
                 continue
+            if frozenset((label[a], label[b])) in bridged:
+                continue
             span = math.dist(place[a], place[b])
             if span > STRAY * typical:
                 faults.append(f"{line} runs {span / typical:.0f}x its own typical hop from "
@@ -103,7 +108,13 @@ def strays(place, label, on_line):
 def check(city, path):
     rules = cityconfig.load(city)["verify"]
     place, label, on_line, node_of = read(path)
-    faults = strays(place, label, on_line)
+    manifest = Path(path).parent / f"{city}-repairs.json"
+    bridged = set()
+    if manifest.exists():
+        for entry in json.loads(manifest.read_text()):
+            if entry.get("stations"):
+                bridged.add(frozenset(entry["stations"]))
+    faults = strays(place, label, on_line, bridged)
 
     for (line_a, from_a, to_a), (line_b, from_b, to_b) in rules["parallel"]:
         missing = [n for n in (from_a, to_a, from_b, to_b) if n not in node_of]

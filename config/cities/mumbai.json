@@ -29,9 +29,17 @@
     "Line 2B": "Line 2",
     "Line 9": "Line 7"
   },
-  "foreshorten": { "Kasara": 0.09, "Khopoli": 0.09 },
+  "drop_stations": ["Dativali"],
   "grid_size": "45%",
   "diag_pen": 1.5,
+  "mip_diag_pen": 0.5,
+  "mip_vertical": ["Western"],
+  "mip_west_of": [
+    ["Mumbai Central (local)", "Sandhurst Road"],
+    ["Mahalaxmi", "Sandhurst Road"],
+    ["Mahalaxmi", "Parel"],
+    ["Grant Road", "Mumbai CSMT (Suburban)"]
+  ],
   "verify": {
     "parallel": [
       [

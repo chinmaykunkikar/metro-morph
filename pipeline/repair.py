@@ -131,6 +131,7 @@ def components(nodes, pairs):
 def bridge_fragments(points, edges, to_xy, manifest):
     place = {p["properties"]["id"]: to_xy(*p["geometry"]["coordinates"]) for p in points}
     lonlat = {p["properties"]["id"]: p["geometry"]["coordinates"] for p in points}
+    station = {p["properties"]["id"]: p["properties"]["station_label"] for p in points}
     on_line = defaultdict(list)
     line_info = {}
     for edge in edges:
@@ -160,6 +161,7 @@ def bridge_fragments(points, edges, to_xy, manifest):
                 },
             })
             manifest.append({"rule": "bridge-fragment",
+                             "stations": sorted((station[a], station[b])),
                              "detail": f"{label}: {len(fragment)} station(s) joined to the network "
                                        f"by a manufactured {span / 1000:.1f} km edge {a}-{b}"})
             main = main | fragment

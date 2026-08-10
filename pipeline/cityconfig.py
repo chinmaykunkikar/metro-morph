@@ -16,8 +16,12 @@ DEFAULTS = {
     "aliases": {},
     "monorail": None,
     "foreshorten": {},
+    "drop_stations": [],
     "grid_size": "100%",
     "diag_pen": 0.5,
+    "mip_diag_pen": 0.0,
+    "mip_vertical": [],
+    "mip_west_of": [],
     "verify": {"parallel": [], "north_of": []},
 }
 
@@ -39,4 +43,9 @@ def load(city):
 
 if __name__ == "__main__":
     value = load(sys.argv[1])[sys.argv[2]]
-    print(json.dumps(value) if isinstance(value, (dict, list)) else value)
+    if isinstance(value, list):
+        print(",".join(str(v) for v in value))
+    elif isinstance(value, dict):
+        print(json.dumps(value))
+    else:
+        print(value)

@@ -45,6 +45,7 @@ def demo():
     assert bent["bendiness"] > 30, bent
     assert base["penalty"] < bent["penalty"], (base, bent)
     assert base["flips"] == 0, base
+    assert base["crossings"] == 0, base
 
     for name in (straight, zigzag):
         Path(name).unlink()
