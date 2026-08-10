@@ -235,6 +235,7 @@ def modes(src):
     stem = Path(src).name.replace("-graph.json", "").replace("-geo.json", "")
     manifest = Path(src).parent / f"{stem}-lines.json"
     if not manifest.exists():
+        print(f"   WARN no line manifest beside {src}; every line defaults to the metro pitch")
         return {}
     out = {}
     for line, entry in json.loads(manifest.read_text()).items():

@@ -19,8 +19,10 @@ depends on which generator won the pick: a MIP winner is re-solved from the
 tracked loom output and compared byte for byte, since the solver is
 deterministic; an octi winner cannot be re-derived without Docker and a
 non-seeded heuristic, so the stored artifact itself is the record and git
-guards it. The pick record travels into the golden dir to say which case
-applies."""
+guards it. A golden marked frozen is treated like an octi winner regardless
+of generator: a legacy-model solve or designer override the current factory
+would not reproduce. The pick record travels into the golden dir to say
+which case applies."""
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "out"
@@ -29,16 +31,23 @@ STRAIGHT = 1.0
 MIP_TIME = 300.0
 
 
-def approve(city):
+def approve(city, frozen=False):
+    """Store the current plate as golden. A frozen golden is one the current
+    factory would not reproduce, kept on the designer's word: a legacy-model
+    solve or a preference override. Its bytes are guarded by git alone; the
+    check still re-derives its spaced graph but never re-solves it."""
     layout = OUT / f"{city}-beck-layout.json"
     if not layout.exists():
         raise SystemExit(f"no layout at {layout}; run pipeline/run_beck.sh {city} first")
     GOLDEN.mkdir(parents=True, exist_ok=True)
     shutil.copy(layout, GOLDEN / f"{city}-beck.json")
     shutil.copy(OUT / f"{city}-beck-spaced.json", GOLDEN / f"{city}-beck-spaced.json")
-    shutil.copy(OUT / f"{city}-beck-pick.json", GOLDEN / f"{city}-beck-pick.json")
-    winner = json.loads((GOLDEN / f"{city}-beck-pick.json").read_text())["winner"]
-    print(f"approved {city} ({winner} winner): layout, spaced graph, and pick stored under {GOLDEN}")
+    record = json.loads((OUT / f"{city}-beck-pick.json").read_text())
+    if frozen:
+        record["frozen"] = True
+    (GOLDEN / f"{city}-beck-pick.json").write_text(json.dumps(record, indent=2))
+    note = "frozen, " if frozen else ""
+    print(f"approved {city} ({note}{record['winner']} winner): layout, spaced graph, and pick stored under {GOLDEN}")
 
 
 def same(a, b):
@@ -60,12 +69,15 @@ def check():
             spaced = workdir / f"{city}-spaced.json"
             repair.run(OUT / f"{city}-graph.json", repaired, workdir / f"{city}-repairs.json")
             foreshorten.apply(city, repaired, geo)
+            lines = OUT / f"{city}-lines.json"
+            if lines.exists():
+                shutil.copy(lines, workdir / f"{city}-lines.json")
             spacing.apply(geo, spaced, STRAIGHT)
             if not same(spaced, GOLDEN / f"{city}-beck-spaced.json"):
                 failures.append(f"{city}: the placer output drifted from the approved spaced graph")
 
-            winner = json.loads((GOLDEN / f"{city}-beck-pick.json").read_text())["winner"]
-            if winner != "mip":
+            record = json.loads((GOLDEN / f"{city}-beck-pick.json").read_text())
+            if record["winner"] != "mip" or record.get("frozen"):
                 continue
             import mip_layout
             resolved = workdir / f"{city}-mip.json"
@@ -85,6 +97,6 @@ def check():
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["approve"]:
-        approve(sys.argv[2])
+        approve(sys.argv[2], frozen="--frozen" in sys.argv[3:])
     else:
         sys.exit(check())
