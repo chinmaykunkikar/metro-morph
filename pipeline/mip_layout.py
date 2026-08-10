@@ -25,13 +25,21 @@ the way the MMR artwork draws the Western line as one column. The pin is
 soft: every direction stays available, but a pinned edge pays W_PIN for any
 non-vertical choice, so the corridor stands upright wherever the network
 allows and a pin can never make the model infeasible (a hard candidate
-restriction did, through slot conflicts at the big interchanges).
+restriction did, through slot conflicts at the big interchanges). Pinned
+edges whose true bearing is east-west pay nothing: a pinned line's genuine
+crosstown jog stays a jog instead of being taxed into a fake vertical.
 
 A config "mip_west_of" list of station pairs keeps the first strictly west
 of the second, a fact of geography the model otherwise cannot see once a
 pinned column removes its freedom to lean (Mumbai's island: the Western
 column west of Central's anchors, or they cross on the plate). Pairs must
 name stations that survive contraction; others are skipped with a note.
+A config "mip_split" list names stations forced to survive contraction as
+corner points. The auto-splitter only cuts corridors where geography turns;
+it cannot see a topological bind, like Mumbai's Line 7 spine whose foot is
+welded to a Western-column node, where the corridor needs one escape hop
+before it can stand upright beside the column.
+
 The general cure for phantom crossings stays the documented upgrade path:
 iterative crossing cuts between re-solves.
 
@@ -136,10 +144,11 @@ def lineset(edge):
     return tuple(sorted(line["label"] for line in edge["properties"].get("lines", [])))
 
 
-def contract(place, live):
+def contract(place, live, extra=frozenset()):
     """Collapse degree-2 runs into skeleton edges. A station survives when its
-    degree is not 2, its two edges carry different line sets, or the geography
-    turns harder than TURN_SPLIT there (it becomes a legal bend point)."""
+    degree is not 2, its two edges carry different line sets, the geography
+    turns harder than TURN_SPLIT there (it becomes a legal bend point), or
+    the config names it in mip_split."""
     incident = defaultdict(list)
     for edge in live:
         incident[edge["properties"]["from"]].append(edge)
@@ -160,6 +169,7 @@ def contract(place, live):
             continue
         if turn_degrees(place, other(first, node), node, other(second, node)) > TURN_SPLIT:
             kept.add(node)
+    kept |= {n for n in extra if n in incident}
     segments = []
     seen = set()
 
@@ -373,7 +383,7 @@ def attempt(place, kept, segments, skeleton, span, lmin, geo_weight, diag_pen, v
         for offset in (-1, 0, 1):
             k = (home + offset) % 8
             cost = W_DEV * abs(offset)
-            if pinned and k % 4 != 2:
+            if pinned and home % 4 != 0 and k % 4 != 2:
                 cost += W_PIN
             cands[k] = binary(cost, 1.0 if k == rough else 0.0)
         pick = rough if rough in cands else home
@@ -447,8 +457,8 @@ def has_incumbent(status, anchors):
     return name == "kTimeLimit" and any(v != 0.0 for p in anchors.values() for v in p)
 
 
-def solve(place, span, live, lmin, time_limit, diag_pen, vertical, west_of, by_label):
-    kept, segments = contract(place, live)
+def solve(place, span, live, lmin, time_limit, diag_pen, vertical, west_of, split, by_label):
+    kept, segments = contract(place, live, {by_label[s] for s in split if s in by_label})
     skeleton = [
         {"properties": {"id": f"seg{i}", "from": s["chain"][0], "to": s["chain"][-1],
                         "lines": s["lines"]}, "hops": s["hops"]}
@@ -476,14 +486,14 @@ def solve(place, span, live, lmin, time_limit, diag_pen, vertical, west_of, by_l
     return status, solved, objective, len(kept), len(skeleton), note
 
 
-def layout(src, dest, time_limit, diag_pen=0.0, vertical=(), west_of=()):
+def layout(src, dest, time_limit, diag_pen=0.0, vertical=(), west_of=(), split=()):
     data, points, edges = read(src)
     place, to_lonlat, shift, span, live, lmin = build(points, edges)
     by_label = {}
     for f in points:
         by_label.setdefault(f["properties"]["station_label"], f["properties"]["id"])
     status, solved, objective, anchors, corridors, note = solve(
-        place, span, live, lmin, time_limit, diag_pen, set(vertical), west_of, by_label)
+        place, span, live, lmin, time_limit, diag_pen, set(vertical), west_of, split, by_label)
 
     name = str(status).split(".")[-1]
     if name not in ("kOptimal", "kTimeLimit"):
@@ -520,10 +530,11 @@ if __name__ == "__main__":
     parser.add_argument("--time-limit", type=float, default=120.0)
     parser.add_argument("--city", default="")
     args = parser.parse_args()
-    diag_pen, pins, order = 0.0, (), ()
+    diag_pen, pins, order, split = 0.0, (), (), ()
     if args.city:
         config = cityconfig.load(args.city)
         diag_pen = config["mip_diag_pen"]
         pins = config["mip_vertical"]
         order = config["mip_west_of"]
-    layout(args.src, args.dest, args.time_limit, diag_pen, pins, order)
+        split = config["mip_split"]
+    layout(args.src, args.dest, args.time_limit, diag_pen, pins, order, split)

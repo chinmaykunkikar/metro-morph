@@ -22,6 +22,7 @@ DEFAULTS = {
     "mip_diag_pen": 0.0,
     "mip_vertical": [],
     "mip_west_of": [],
+    "mip_split": [],
     "verify": {"parallel": [], "north_of": []},
 }
 

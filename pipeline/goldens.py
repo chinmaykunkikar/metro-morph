@@ -71,7 +71,8 @@ def check():
             resolved = workdir / f"{city}-mip.json"
             config = cityconfig.load(city)
             mip_layout.layout(OUT / f"{city}-beck-prepped.json", resolved, MIP_TIME,
-                              config["mip_diag_pen"], config["mip_vertical"], config["mip_west_of"])
+                              config["mip_diag_pen"], config["mip_vertical"], config["mip_west_of"],
+                              config["mip_split"])
             if not same(resolved, golden):
                 failures.append(f"{city}: the MIP layout drifted from the approved plate")
     if failures:

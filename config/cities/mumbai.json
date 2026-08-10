@@ -1,5 +1,5 @@
 {
-  "notes": "Colours follow the MMR Rail Map artwork, not OSM, so the three suburban lines read green/orange/red on the plate the way riders know them. grid_size: one octi cell must resolve Churchgate 1.0 km from Mumbai CSMT against the 2.08 km suburban pitch; 45% does, 55% and 70% do not. diag_pen: 1.5 lifts axis-aligned ink from 54.6% to 77.3% of length; past that nothing moves. foreshorten: Kasara is 88 km from the density centre and Khopoli 61 against a 1.5 km median hop; at 9% both branches read as directional stubs instead of claiming half the field. The corridor override keeps Navi Mumbai's Line 1 from merging into Mumbai's; the aliases fold routes the operator paints as one line.",
+  "notes": "Colours follow the MMR Rail Map artwork, not OSM, so the three suburban lines read green/orange/red on the plate the way riders know them. grid_size: one octi cell must resolve Churchgate 1.0 km from Mumbai CSMT against the 2.08 km suburban pitch; 45% does, 55% and 70% do not. diag_pen: 1.5 lifts octi's axis-aligned ink from 54.6% to 77.3% of length; past that nothing moves. Foreshortening is automatic; drop_stations removes Dativali, a freight stop the data tacks past the Vasai-Diva service's real Diva terminus. The MIP knobs encode the MMR register: mip_vertical stands the Western line and Line 7 as columns; mip_split gives Line 7's spine one escape hop off the Western-column node its foot is welded to; mip_west_of states the island truth (Western west of Central's anchors) and keeps Line 7 east of the column, so yellow/green/red read west-to-east the way the city runs them; mip_diag_pen 0.5 keeps flat ink cheap without flattening the Central trunk. The corridor override keeps Navi Mumbai's Line 1 from merging into Mumbai's; the aliases fold routes the operator paints as one line.",
   "bbox": [18.8, 72.7, 19.8, 73.6],
   "routes": ["subway", "train"],
   "extras": [
@@ -38,8 +38,10 @@
     ["Mumbai Central (local)", "Sandhurst Road"],
     ["Mahalaxmi", "Sandhurst Road"],
     ["Mahalaxmi", "Parel"],
-    ["Grant Road", "Mumbai CSMT (Suburban)"]
+    ["Grant Road", "Mumbai CSMT (Suburban)"],
+    ["Goregaon", "Goregaon (East)"]
   ],
+  "mip_split": ["Goregaon (East)"],
   "verify": {
     "parallel": [
       [
