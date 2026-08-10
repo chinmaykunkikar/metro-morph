@@ -1,0 +1,20 @@
+{
+  "Blue Line": {
+    "color": "#1B75BB",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 23
+  },
+  "Green Line": {
+    "color": "#009E4F",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 10
+  },
+  "Red Line": {
+    "color": "#E4232C",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 27
+  }
+}

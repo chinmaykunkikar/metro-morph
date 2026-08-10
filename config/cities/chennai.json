@@ -1,0 +1,9 @@
+{
+  "notes": "Metro only for the first pass; MRTS and suburban can join later. Colours follow the CMRL map: blue Wimco Nagar-Airport, green Central-St. Thomas Mount.",
+  "bbox": [12.92, 80.08, 13.28, 80.35],
+  "routes": ["subway"],
+  "lines": {
+    "Blue Line": "2A5CAA",
+    "Green Line": "00A650"
+  }
+}

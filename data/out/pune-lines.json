@@ -1,0 +1,14 @@
+{
+  "Aqua Line": {
+    "color": "#00B5CC",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 16
+  },
+  "Purple Line": {
+    "color": "#7E3F98",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 12
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "notes": "One line, Aluva to Tripunithura, in KMRL teal. The plate is a single corridor; the interest is the water crossing reading straight.",
+  "bbox": [9.9, 76.2, 10.15, 76.42],
+  "routes": ["subway"],
+  "lines": {
+    "Kochi Metro Phase I": "00A895"
+  },
+  "corridor_overrides": [
+    { "name": "Kochi Metro Phase I", "colour": "#00A895", "rename": "Line 1" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "notes": "Colours follow the Metro Railway map: blue north-south Line 1, green east-west Line 2, purple Joka Line 3, orange Line 6. Labels may need folding once the OSM relation names are known.",
+  "bbox": [22.42, 88.2, 22.72, 88.5],
+  "routes": ["subway"],
+  "lines": {
+    "Blue Line": "1C57A5",
+    "Green Line": "00A551",
+    "Purple Line": "7E3F98",
+    "Orange Line": "F26522"
+  }
+}

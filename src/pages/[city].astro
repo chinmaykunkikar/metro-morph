@@ -17,6 +17,7 @@ const art = buildStamp(city.slug)
     <!-- The opening is the sheet's own surround type at page scale: the same facts
          the plate carries in its left margin. -->
     <header class="opening">
+      <a class="opening-return" href="/">Series index</a>
       <p class="opening-note">{art.network.toUpperCase()}</p>
       <h1 class="opening-name">{city.name.toUpperCase()}</h1>
       <dl class="opening-facts">
@@ -63,6 +64,26 @@ const art = buildStamp(city.slug)
     max-width: 78rem;
     margin-inline: auto;
     padding: clamp(4rem, 14vh, 9rem) clamp(1.5rem, 5vw, 5rem) clamp(3rem, 8vh, 5rem);
+  }
+
+  .opening-return {
+    justify-self: start;
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    opacity: 0.55;
+    border-bottom: 1px solid rgb(232 230 224 / 0.3);
+    padding-bottom: 0.25rem;
+    transition: opacity 160ms ease-out, border-color 160ms ease-out;
+  }
+
+  .opening-return:hover,
+  .opening-return:focus-visible {
+    opacity: 1;
+    border-color: var(--ink);
   }
 
   .opening-note {

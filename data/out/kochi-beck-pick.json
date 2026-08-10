@@ -1,0 +1,30 @@
+{
+  "winner": "octi-1",
+  "candidates": [
+    {
+      "name": "octi-1",
+      "penalty": 4.46,
+      "faults": 0
+    },
+    {
+      "name": "octi-2",
+      "penalty": 4.46,
+      "faults": 0
+    },
+    {
+      "name": "octi-3",
+      "penalty": 4.46,
+      "faults": 0
+    },
+    {
+      "name": "octi-4",
+      "penalty": 4.46,
+      "faults": 0
+    },
+    {
+      "name": "mip",
+      "penalty": 11.24,
+      "faults": 0
+    }
+  ]
+}

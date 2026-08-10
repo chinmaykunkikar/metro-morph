@@ -21,6 +21,7 @@ const art = buildStamp(city.slug, variant)
     <!-- Fixed rather than in flow, so switching plates does not move the stamp
          and the two can be compared frame to frame. -->
     <nav class="plates">
+      <a class="plates-return" href={`/${city.slug}`}>Back to the sheet</a>
       {
         VARIANTS.map((entry) => (
           <a href={`/stamp/${city.slug}/${entry}`} aria-current={entry === variant ? 'page' : undefined}>
@@ -63,6 +64,11 @@ const art = buildStamp(city.slug, variant)
     gap: 20px;
     padding-left: 20px;
     border-left: 1px solid rgb(232 230 224 / 0.16);
+  }
+
+  .plates-return {
+    padding-right: 20px;
+    border-right: 1px solid rgb(232 230 224 / 0.16);
   }
 
   .plates a {

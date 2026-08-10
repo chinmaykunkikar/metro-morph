@@ -1,0 +1,10 @@
+{
+  "notes": "Colours follow the HMRL map: red Miyapur-LB Nagar, blue Raidurg-Nagole, green JBS-MGBS. Metro only for the first pass; MMTS suburban can join once the metro plate settles.",
+  "bbox": [17.25, 78.28, 17.58, 78.65],
+  "routes": ["subway"],
+  "lines": {
+    "Red Line": "E4232C",
+    "Blue Line": "1B75BB",
+    "Green Line": "009E4F"
+  }
+}

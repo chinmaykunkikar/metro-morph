@@ -1,0 +1,26 @@
+{
+  "Blue Line": {
+    "color": "#1C57A5",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 26
+  },
+  "Green Line": {
+    "color": "#00A551",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 12
+  },
+  "Orange Line": {
+    "color": "#F26522",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 9
+  },
+  "Purple Line": {
+    "color": "#7E3F98",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 7
+  }
+}

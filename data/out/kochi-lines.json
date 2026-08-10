@@ -1,0 +1,8 @@
+{
+  "Kochi Metro Phase I": {
+    "color": "#00A895",
+    "status": "operational",
+    "mode": "metro",
+    "stations": 25
+  }
+}

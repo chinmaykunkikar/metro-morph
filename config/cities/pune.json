@@ -1,0 +1,9 @@
+{
+  "notes": "Colours follow the Maha-Metro map: purple PCMC-Swargate, aqua Vanaz-Ramwadi. Metro only; the suburban rail joins once the metro plate settles.",
+  "bbox": [18.44, 73.75, 18.68, 73.98],
+  "routes": ["subway"],
+  "lines": {
+    "Purple Line": "7E3F98",
+    "Aqua Line": "00B5CC"
+  }
+}
