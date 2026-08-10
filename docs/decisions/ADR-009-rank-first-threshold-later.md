@@ -25,3 +25,16 @@ on its own.
   judging session stays available as an upgrade, not a prerequisite.
 - "Enough judgments" is decided by evidence: when the fitted boundary
   stops moving as new judgments arrive.
+
+## First refit (2026-08-11)
+
+The store opened with 8 verdicts across Mumbai, Delhi, and Bengaluru,
+including three explicit pairwise preferences. Two changes followed.
+Flips now normalize per shared station: the fixed cap of 20 saturated on
+every big city, hiding the wrong-side-of-each-other failures the designer
+flags first (the decisive Mumbai pair differed by 63 flips and scored as
+equal). Weights refit to bendiness 40, flips 40, crossings 15, angular
+resolution 15, pitch 6, displacement 10: every stored preference now ranks
+the way the designer did, with test_score pinning the decisive pair. The
+gate still only ranks; the blocking threshold stays open until the store
+says where it sits.

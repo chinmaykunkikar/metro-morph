@@ -14,8 +14,12 @@ candidates. It blocks nothing: the ship threshold arrives only once the
 judgment store holds enough of the designer's verdicts to place it.
 
 The weights favour what the evidence says matters most (Roberts, via the Wu
-survey): simple line trajectories first, preserved relative positions second,
-then interchange clarity, pitch uniformity, and displacement. Crossings are
+survey), refit against the judgment store on 2026-08-11 (8 verdicts across
+three cities): the designer's recorded preferences rank relative-position
+correctness (flips) level with simple trajectories, above pitch uniformity.
+Flips normalize per shared station, because the raw count grows with network
+size and the old fixed cap of 20 saturated on every big city, hiding exactly
+the wrong-side-of-each-other failures the designer flags first. Crossings are
 phantom crossings: edge pairs that cross on the plate but not in geography,
 which is how two parallel corridors braiding around each other gets counted.
 Stations are matched between frames by station_id, which survives every
@@ -23,12 +27,14 @@ stage."""
 
 WEIGHTS = {
     "bendiness": 40.0,
-    "flips": 25.0,
-    "crossings": 20.0,
+    "flips": 40.0,
+    "crossings": 15.0,
     "angular_resolution": 15.0,
-    "pitch_ratio": 10.0,
+    "pitch_ratio": 6.0,
     "displacement": 10.0,
 }
+
+FLIPS_PER_STATION_CAP = 5.0
 
 NEAR_SHARE = 0.15
 AXIS_SHARE = 0.2
@@ -180,9 +186,10 @@ def score(geo_path, layout_path):
         "pitch_ratio": round(pitch_ratio(place, on_line), 2),
         "displacement": round(displacement(geo, place), 4),
     }
+    shared = max(len(set(geo) & set(place)), 1)
     total = (
         WEIGHTS["bendiness"] * min(vector["bendiness"] / 45.0, 1.0)
-        + WEIGHTS["flips"] * min(vector["flips"] / 20.0, 1.0)
+        + WEIGHTS["flips"] * min(vector["flips"] / shared / FLIPS_PER_STATION_CAP, 1.0)
         + WEIGHTS["crossings"] * min(vector["crossings"] / 10.0, 1.0)
         + WEIGHTS["angular_resolution"] * (1.0 - vector["angular_resolution"])
         + WEIGHTS["pitch_ratio"] * min((vector["pitch_ratio"] - 1.0) / 5.0, 1.0)

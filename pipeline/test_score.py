@@ -2,9 +2,26 @@ import json
 import tempfile
 from pathlib import Path
 
-from score import score
+from score import FLIPS_PER_STATION_CAP, WEIGHTS, score
 
 LINE = {"id": "lTest", "label": "Test", "color": "FF0000"}
+
+
+def rescore(vector, stations):
+    return (WEIGHTS["bendiness"] * min(vector["bendiness"] / 45.0, 1.0)
+            + WEIGHTS["flips"] * min(vector["flips"] / stations / FLIPS_PER_STATION_CAP, 1.0)
+            + WEIGHTS["crossings"] * min(vector["crossings"] / 10.0, 1.0)
+            + WEIGHTS["angular_resolution"] * (1.0 - vector["angular_resolution"])
+            + WEIGHTS["pitch_ratio"] * min((vector["pitch_ratio"] - 1.0) / 5.0, 1.0)
+            + WEIGHTS["displacement"] * min(vector["displacement"] / 0.5, 1.0))
+
+
+def calibration():
+    chosen = rescore({"bendiness": 6.63, "flips": 303, "crossings": 5, "angular_resolution": 0.571,
+                      "pitch_ratio": 5.46, "displacement": 0.1132}, 184)
+    rejected = rescore({"bendiness": 7.11, "flips": 366, "crossings": 4, "angular_resolution": 0.571,
+                        "pitch_ratio": 4.58, "displacement": 0.115}, 184)
+    assert chosen < rejected, (chosen, rejected)
 
 
 def graph(positions):
@@ -46,6 +63,8 @@ def demo():
     assert base["penalty"] < bent["penalty"], (base, bent)
     assert base["flips"] == 0, base
     assert base["crossings"] == 0, base
+
+    calibration()
 
     for name in (straight, zigzag):
         Path(name).unlink()
