@@ -82,8 +82,10 @@ const stageStyle = [
   /* No background here. The page paints the ground and the svg carries its own rect,
      which the screen blend on the glow needs an opaque backdrop for; a third
      declaration on the section was one more place for the same colour to drift. */
+  /* The tail of the stage is dead travel: the schematic holds fully drawn for the
+     last stretch of the pin, so the footer only arrives on a deliberate push. */
   .morph {
-    height: calc(var(--beats) * 100svh);
+    height: calc(var(--beats) * 175svh);
   }
 
   .morph-pin {
@@ -226,6 +228,7 @@ const stageStyle = [
     // of it would depend on the monitor.
     const DECAY = 9
     const SETTLED = 0.0004
+    const HOLD = 0.28
 
     let pinned: number | null = null
     let shown = 0
@@ -243,7 +246,7 @@ const stageStyle = [
       if (pinned !== null) return pinned
       const travel = stage.offsetHeight - window.innerHeight
       const scrolled = -stage.getBoundingClientRect().top
-      const progress = travel <= 0 ? 0 : Math.max(0, Math.min(1, scrolled / travel))
+      const progress = travel <= 0 ? 0 : Math.max(0, Math.min(1, scrolled / (travel * (1 - HOLD))))
       return progress * (morph.stops - 1)
     }
 
@@ -281,7 +284,7 @@ const stageStyle = [
         pinned = null
         const travel = stage.offsetHeight - window.innerHeight
         window.scrollTo({
-          top: stage.offsetTop + (travel * index) / (morph.stops - 1),
+          top: stage.offsetTop + (travel * (1 - HOLD) * index) / (morph.stops - 1),
           behavior: 'smooth',
         })
         // The loop may have settled, and a programmatic scroll can land its first

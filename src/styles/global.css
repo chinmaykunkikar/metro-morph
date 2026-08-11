@@ -60,6 +60,7 @@ html {
   color: var(--color-ink);
   font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
 }
 
 .metro-line {

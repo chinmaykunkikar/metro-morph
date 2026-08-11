@@ -15,7 +15,7 @@ const SEQUENCE = [0, 1]
 // unreadable while the geometry is still moving under them.
 const REST_WINDOW = 0.16
 
-export const BEATS = ['Geographic', 'Octilinear', 'Issued']
+export const BEATS = ['Geographic', 'Schematic' /* , 'Issued' */]
 
 function lerpInto(target: number[], a: number[], b: number[], t: number) {
   for (let i = 0; i < target.length; i += 1) target[i] = a[i] + (b[i] - a[i]) * t
