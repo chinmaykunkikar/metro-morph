@@ -1,29 +1,30 @@
 {
   "winner": "mip",
+  "override": "designer",
   "candidates": [
     {
       "name": "mip",
-      "penalty": 52.27,
+      "penalty": 39.25,
       "faults": 0
     },
     {
       "name": "octi-1",
-      "penalty": 58.9,
+      "penalty": 36.76,
       "faults": 0
     },
     {
       "name": "octi-2",
-      "penalty": 58.9,
+      "penalty": 36.76,
       "faults": 0
     },
     {
       "name": "octi-3",
-      "penalty": 58.9,
+      "penalty": 36.76,
       "faults": 0
     },
     {
       "name": "octi-4",
-      "penalty": 58.9,
+      "penalty": 36.76,
       "faults": 0
     }
   ]
