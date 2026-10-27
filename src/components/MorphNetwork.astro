@@ -2,14 +2,16 @@
 import { buildCity } from '../lib/layouts'
 import { buildStamp, seriesInk, curated } from '../lib/stamp'
 import { placeLabels, labelBox, KNOCKOUT, LINE_HEIGHT, type Box, type PlacedLabel } from '../lib/labels'
+import type { NarrowLabels } from '../lib/narrow'
 
 type Props = {
   city: string
   frame?: number
   transform: string
+  narrow: NarrowLabels
 }
 
-const { city, frame = 0, transform } = Astro.props
+const { city, frame = 0, transform, narrow } = Astro.props
 const map = buildCity(city)
 // The plate is where the morph ends, so its numbers are the reference here: the
 // same ink, the same band weight, the same glyph radii.
@@ -50,6 +52,10 @@ const labelFrames = map.layouts.map((name, index) => {
   })
   return [...majors.placed, ...rest.placed, ...retry.placed]
 })
+const labelSets = [
+  { variant: 'wide', size: type.fontSize, frames: labelFrames },
+  { variant: 'narrow', size: narrow.fontSize, frames: narrow.frames },
+]
 
 const glyphs = map.stations
   .map((station, index) => ({ station, index }))
@@ -97,25 +103,31 @@ const payload = JSON.stringify({
     </g>
 
     {
-      labelFrames.map((set, index) => (
-        <g class="metro-labels" style={`opacity:${index === frame ? 1 : 0}`}>
-          {set.map((label) => (
-            <text
-              x={label.x}
-              y={label.y}
-              text-anchor={label.anchor}
-              font-size={art.labelSize}
-              stroke-width={art.labelSize * KNOCKOUT}
-            >
-              {label.lines.map((line, i) => (
-                <tspan x={label.x} dy={i === 0 ? 0 : art.labelSize * LINE_HEIGHT}>
-                  {line.toUpperCase()}
-                </tspan>
-              ))}
-            </text>
-          ))}
-        </g>
-      ))
+      labelSets.map(({ variant, size, frames }) =>
+        frames.map((set, index) => (
+          <g
+            class={`metro-labels metro-labels-${variant}`}
+            data-frame={index}
+            style={`opacity:${index === frame ? 1 : 0}`}
+          >
+            {set.map((label) => (
+              <text
+                x={label.x}
+                y={label.y}
+                text-anchor={label.anchor}
+                font-size={size}
+                stroke-width={size * KNOCKOUT}
+              >
+                {label.lines.map((line, i) => (
+                  <tspan x={label.x} dy={i === 0 ? 0 : size * LINE_HEIGHT}>
+                    {line.toUpperCase()}
+                  </tspan>
+                ))}
+              </text>
+            ))}
+          </g>
+        )),
+      )
     }
   </g>
 
@@ -147,6 +159,20 @@ const payload = JSON.stringify({
 
   .metro-labels {
     transition: opacity 140ms linear;
+  }
+
+  .metro-labels-narrow {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .metro-labels-wide {
+      display: none;
+    }
+
+    .metro-labels-narrow {
+      display: inline;
+    }
   }
 
   .metro-labels text {

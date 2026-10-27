@@ -21,6 +21,7 @@ export type LabelOptions = {
   // to keep a line unbroken is the wrong trade. Where the list is derived from the
   // topology rather than chosen, dropping is still right.
   soft?: Box[]
+  nearFirst?: boolean
 }
 
 const FONT_SIZE = 10.5
@@ -161,11 +162,11 @@ export function placeLabels(stations: Station[], frame: number, viewBox: string,
     // everything is worth reaching further out for, so both rings are tried clean
     // before either is tried over a band.
     const strict = [...taken, ...soft]
-    const spot =
-      rings.reduce<ReturnType<typeof seat>>((found, ring) => found ?? seat(ring, strict), null) ??
-      (soft.length > 0
-        ? rings.reduce<ReturnType<typeof seat>>((found, ring) => found ?? seat(ring, taken, true), null)
-        : null)
+    const crossing = (ring: ReturnType<typeof candidatesFor>) => (soft.length > 0 ? seat(ring, taken, true) : null)
+    const spot = options.nearFirst
+      ? rings.reduce<ReturnType<typeof seat>>((found, ring) => found ?? seat(ring, strict) ?? crossing(ring), null)
+      : (rings.reduce<ReturnType<typeof seat>>((found, ring) => found ?? seat(ring, strict), null) ??
+        rings.reduce<ReturnType<typeof seat>>((found, ring) => found ?? crossing(ring), null))
     if (!spot) {
       missing.push(station)
       continue

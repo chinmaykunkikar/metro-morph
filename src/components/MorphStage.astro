@@ -3,6 +3,7 @@ import MorphNetwork from './MorphNetwork.astro'
 import StampSheet from './StampSheet.astro'
 import { buildCity } from '../lib/layouts'
 import { buildStamp } from '../lib/stamp'
+import { narrowLabels } from '../lib/narrow'
 import { BEATS } from '../scripts/morph'
 
 type Props = {
@@ -32,6 +33,14 @@ const stageFit = {
   ty: (field.height - boxHeight * cover) / 2 - boxY * cover,
 }
 const plateFit = { scale: art.diagram.scale, tx: art.diagram.tx, ty: art.diagram.ty }
+const narrow = narrowLabels(city)
+const CROP_PAD = 24
+const cropBox = [
+  narrow.bounds.left * cover + stageFit.tx - CROP_PAD,
+  narrow.bounds.top * cover + stageFit.ty - CROP_PAD,
+  (narrow.bounds.right - narrow.bounds.left) * cover + CROP_PAD * 2,
+  (narrow.bounds.bottom - narrow.bounds.top) * cover + CROP_PAD * 2,
+].map((value) => Number(value.toFixed(1)))
 const stageTransform = `translate(${stageFit.tx.toFixed(2)} ${stageFit.ty.toFixed(2)}) scale(${stageFit.scale.toFixed(5)})`
 
 const stageStyle = [
@@ -43,11 +52,12 @@ const stageStyle = [
   `--tone-0:${art.contourTones[0]}`,
   `--tone-1:${art.contourTones[1]}`,
   `--field-ratio:${field.width / field.height}`,
+  `--crop-ratio:${cropBox[2] / cropBox[3]}`,
   `--beats:${BEATS.length}`,
 ].join(';')
 ---
 
-<section class="morph" data-morph-stage style={stageStyle} data-fits={JSON.stringify({ stage: stageFit, plate: plateFit })}>
+<section class="morph" data-morph-stage style={stageStyle} data-fits={JSON.stringify({ stage: stageFit, plate: plateFit, crop: cropBox })}>
   <div class="morph-pin">
     <svg
       class="morph-field"
@@ -59,7 +69,7 @@ const stageStyle = [
     >
       <rect class="morph-ground" width={field.width} height={field.height} />
       <StampSheet art={art} uid={uid} part="back" />
-      <MorphNetwork city={city} frame={0} transform={stageTransform} />
+      <MorphNetwork city={city} frame={0} transform={stageTransform} narrow={narrow} />
       <StampSheet art={art} uid={uid} part="front" />
     </svg>
 
@@ -175,6 +185,10 @@ const stageStyle = [
       align-content: center;
     }
 
+    .morph-field {
+      --field-ratio: var(--crop-ratio);
+    }
+
     .morph-scale {
       flex-direction: row;
       border-left: 0;
@@ -215,6 +229,11 @@ const stageStyle = [
 
     const ticks = Array.from(stage.querySelectorAll<HTMLButtonElement>('.morph-tick'))
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const narrow = window.matchMedia('(max-width: 720px)')
+    const fieldBox = svg.getAttribute('viewBox') ?? ''
+    const frameField = () => svg.setAttribute('viewBox', narrow.matches ? fits.crop.join(' ') : fieldBox)
+    frameField()
+    narrow.addEventListener('change', frameField)
 
     // The morph is damped against the scroll rather than pinned to it. A wheel
     // notch is a large discrete jump, and reading the position straight off the

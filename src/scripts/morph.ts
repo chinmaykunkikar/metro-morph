@@ -95,8 +95,8 @@ export function mountMorph(root: SVGSVGElement, stage: Fit, plate: Fit) {
     const stop = Math.round(leg)
     const rested = 1 - Math.min(1, Math.abs(leg - stop) / REST_WINDOW)
     const shown = SEQUENCE[stop]
-    labelGroups.forEach((group, i) => {
-      group.style.opacity = i === shown ? String(Math.max(rested, settle)) : '0'
+    labelGroups.forEach((group) => {
+      group.style.opacity = Number(group.dataset.frame) === shown ? String(Math.max(rested, settle)) : '0'
     })
 
     root.dataset.beat = String(clamped >= legs + 0.5 ? BEATS.length - 1 : stop)

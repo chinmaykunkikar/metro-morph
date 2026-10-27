@@ -59,7 +59,7 @@ const CONTOUR_HAIRLINE = 3
 const BAND_WIDTH = 9
 const CASING_EXTRA = 5
 const LABEL_SIZE = 13
-const MAJOR_LABELS = 12
+export const MAJOR_LABELS = 12
 
 // Named stops are a curation, not a derivation. Promoted stations are labelled
 // even when the topology says they are ordinary, and get first refusal at a slot;
@@ -584,7 +584,7 @@ function plateShift(color: string) {
   return { shiftX: Math.cos(angle) * PLATE_SHIFT, shiftY: Math.sin(angle) * PLATE_SHIFT }
 }
 
-function bandCorridors(map: CityMap, frame: number, halfWidth: number): Box[] {
+export function bandCorridors(map: CityMap, frame: number, halfWidth: number): Box[] {
   const boxes: Box[] = []
   for (const ribbon of map.ribbons) {
     const points = ribbon.frames[frame]
