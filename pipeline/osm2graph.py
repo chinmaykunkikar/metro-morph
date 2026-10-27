@@ -16,6 +16,10 @@ SUSPECT_RADIUS_M = 300
 NAME_NOISE = re.compile(r"\b(metro|station|railway)\b", re.IGNORECASE)
 
 
+def english_name(tags):
+    return tags.get("name:en") or tags.get("name")
+
+
 def corridor_key(cfg, tags):
     name = tags.get("name", "")
     base = name.split("(")[0].split(":")[0].strip()
@@ -170,7 +174,7 @@ class Registry:
         self.by_norm = {}
 
     def add(self, name, pos, corridor):
-        key = norm_name(name)
+        key = norm_name(name) or name
         existing = self.by_norm.get(key)
         if existing is not None and self.metres(self.stations[existing]["pos"], pos) <= MERGE_RADIUS_M:
             self.stations[existing]["lines"].add(corridor)
@@ -226,7 +230,7 @@ def collect_variants(cfg, elements):
         for m in rel.get("members", []):
             if m["type"] != "node" or not m.get("role", "").startswith("stop"):
                 continue
-            name = node_tags.get(m["ref"], {}).get("name")
+            name = english_name(node_tags.get(m["ref"], {}))
             if name:
                 stops.append({"name": name, "pos": (m["lon"], m["lat"])})
         ways = [m for m in rel.get("members", []) if m["type"] == "way" and m.get("geometry")]
@@ -238,9 +242,9 @@ def collect_variants(cfg, elements):
         st_k, st_v = mono["station_tag"]
         wy_k, wy_v = mono["way_tag"]
         stops = [
-            {"name": e["tags"]["name"], "pos": (e["lon"], e["lat"])}
+            {"name": english_name(e["tags"]), "pos": (e["lon"], e["lat"])}
             for e in elements
-            if e["type"] == "node" and e.get("tags", {}).get(st_k) == st_v and e.get("tags", {}).get("name")
+            if e["type"] == "node" and e.get("tags", {}).get(st_k) == st_v and english_name(e.get("tags", {}))
         ]
         ways = [e for e in elements if e["type"] == "way" and e.get("tags", {}).get(wy_k) == wy_v and e.get("geometry")]
         if len(stops) >= 2 and ways:
